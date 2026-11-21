@@ -41,6 +41,7 @@ const FIELD_LABELS: Record<string, string> = {
   whatsapp: 'WhatsApp',
   email: 'Email',
   address: 'Address',
+  staffEmailAlerts: 'Staff email alerts',
   orderNotificationEmails: 'Order notification emails',
   rfpEmail: 'Inquiries (RFP) email',
   paymentMethods: 'Payment methods',
@@ -91,6 +92,7 @@ function toSettingsInput(settings: AdminSettingsDTO): SettingsInput {
     whatsapp: settings.whatsapp,
     email: settings.email,
     address: settings.address,
+    staffEmailAlerts: settings.staffEmailAlerts,
     // Empty rows left over from "Add email" are dropped rather than rejected.
     orderNotificationEmails: settings.orderNotificationEmails.map((email) => email.trim()).filter(Boolean),
     rfpEmail: settings.rfpEmail,
@@ -257,7 +259,21 @@ export function SettingsView({ settings: initialSettings }: SettingsViewProps) {
         </FormField>
       </Section>
 
-      <Section title="Notifications" description="Who gets emailed for new orders and receipt uploads.">
+      <Section title="Notifications" description="Staff alerts appear in the notification bell. Email is optional.">
+        <div className="flex items-center justify-between gap-3 rounded-md border border-concrete-150 p-3">
+          <div>
+            <label htmlFor="s-staff-alerts" className="text-sm font-medium text-ink">
+              Also email order and receipt alerts to the addresses below
+            </label>
+            <p className="text-sm text-cement">This also emails inquiries to the RFP address below.</p>
+          </div>
+          <Switch
+            id="s-staff-alerts"
+            checked={settings.staffEmailAlerts}
+            onCheckedChange={(checked) => setSettings((p) => ({ ...p, staffEmailAlerts: checked }))}
+          />
+        </div>
+        <InlineError message={errorAt('staffEmailAlerts')} />
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-ink">Order notification emails</span>
           {notificationEmails.map((email, index) => (

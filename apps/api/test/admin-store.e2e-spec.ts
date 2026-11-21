@@ -111,11 +111,12 @@ describe('Admin store management', () => {
 
       const defaults = (await admin.get('/api/admin/settings').expect(200)).body.data as AdminSettingsDTO;
       expect(defaults.updatedAt).toBeNull();
+      expect(defaults.staffEmailAlerts).toBe(false);
 
       const off = await send('put', 'settings', settings({ paymentMethods: { cod: false, bankTransfer: false } })).expect(400);
       expect(off.body.error.details[0].path).toBe('paymentMethods');
 
-      const saved = (await send('put', 'settings', settings()).expect(200)).body.data as AdminSettingsDTO;
+      const saved = (await send('put', 'settings', settings({ staffEmailAlerts: true })).expect(200)).body.data as AdminSettingsDTO;
       expect(saved).toMatchObject({ whatsapp: '+923001234567', orderNotificationEmails: ['orders@aricon.test'], updatedAt: expect.any(String) });
       expect(saved.bankAccounts[0]).toMatchObject({ iban: 'PK36MEZN0001010104567890', id: expect.stringMatching(/^[a-f\d]{24}$/) });
 
@@ -123,14 +124,16 @@ describe('Admin store management', () => {
       const again = (await send('put', 'settings', settings({ bankAccounts: [{ ...settings().bankAccounts[0], id: saved.bankAccounts[0]!.id }] })).expect(200))
         .body.data as AdminSettingsDTO;
       expect(again.bankAccounts[0]!.id).toBe(saved.bankAccounts[0]!.id);
+      expect(again.staffEmailAlerts).toBe(true);
 
       const publicSettings = (await request(server).get('/api/settings/public').expect(200)).body.data;
       expect(publicSettings).toMatchObject({ codMaxOrderAmount: 150_000, defaultDeliveryFee: 450 });
+      expect(publicSettings).not.toHaveProperty('staffEmailAlerts');
       expect((await request(server).get('/api/pages/about').expect(200)).body.data.body).toBe('# About');
 
       const logs = await admin.get('/api/admin/audit-logs?entity=settings&action=settings.updated').expect(200);
       expect(logs.body.meta.total).toBe(1); // the second save changed nothing that is audited
-      expect(logs.body.data[0].after).toMatchObject({ defaultDeliveryFee: 450 });
+      expect(logs.body.data[0].after).toMatchObject({ defaultDeliveryFee: 450, staffEmailAlerts: true });
     });
 
     it('homepage banners and picks', async () => {

@@ -45,6 +45,7 @@ export const settingsSchema = z
     whatsapp: pkPhoneSchema,
     email: emailSchema,
     address: requiredText(5, 300, 'Address'),
+    staffEmailAlerts: z.boolean().default(false),
     orderNotificationEmails: z.array(emailSchema).max(10, 'Add at most 10 addresses.'),
     rfpEmail: emailSchema,
     paymentMethods: z.strictObject({ cod: z.boolean(), bankTransfer: z.boolean() }),

@@ -14,6 +14,7 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import {
@@ -102,6 +103,11 @@ export class UpdateSettingsDto {
   @IsRequiredText(5, 300, 'Address')
   address!: string;
 
+  @ApiPropertyOptional({ default: false })
+  @ValidateIf((_settings: unknown, value: unknown) => value !== undefined)
+  @IsBoolean({ message: 'Use true or false.' })
+  staffEmailAlerts?: boolean;
+
   @ApiProperty({ type: [String], maxItems: 10, description: 'New order and receipt alerts.' })
   @IsArray()
   @ArrayMaxSize(10, { message: 'Add at most 10 addresses.' })
@@ -180,6 +186,7 @@ export class AdminSettingsDto implements AdminSettingsDTO {
   @ApiProperty() whatsapp!: string;
   @ApiProperty() email!: string;
   @ApiProperty() address!: string;
+  @ApiProperty() staffEmailAlerts!: boolean;
   @ApiProperty({ type: [String] }) orderNotificationEmails!: string[];
   @ApiProperty() rfpEmail!: string;
   @ApiProperty({ type: PaymentMethodsInput }) paymentMethods!: PaymentMethodsInput;

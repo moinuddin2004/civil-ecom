@@ -67,7 +67,9 @@ export class Settings extends TimestampedEntity {
   @Prop(emailText) email!: string;
   @Prop({ type: String, trim: true, maxlength: 300, default: '' }) address!: string;
 
-  /** New order and receipt alerts. */
+  @Prop({ type: Boolean, default: false }) staffEmailAlerts!: boolean;
+
+  /** Email addresses for optional order and receipt alerts. */
   @Prop({
     type: [{ type: String, trim: true, lowercase: true, maxlength: 254, validate: emailValidator }],
     default: [],
@@ -130,6 +132,7 @@ export function defaultSettings(): StoreSettings {
     whatsapp: '',
     email: '',
     address: '',
+    staffEmailAlerts: false,
     orderNotificationEmails: [],
     rfpEmail: '',
     paymentMethods: { cod: true, bankTransfer: true },
@@ -157,6 +160,7 @@ export function mergeSettings(stored: Partial<SettingsLean> | null): StoreSettin
     whatsapp: stored.whatsapp ?? defaults.whatsapp,
     email: stored.email ?? defaults.email,
     address: stored.address ?? defaults.address,
+    staffEmailAlerts: stored.staffEmailAlerts ?? defaults.staffEmailAlerts,
     orderNotificationEmails: stored.orderNotificationEmails ?? defaults.orderNotificationEmails,
     rfpEmail: stored.rfpEmail ?? defaults.rfpEmail,
     paymentMethods: {

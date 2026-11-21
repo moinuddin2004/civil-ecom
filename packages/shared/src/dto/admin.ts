@@ -460,6 +460,7 @@ export interface AdminSettingsDTO {
   whatsapp: string;
   email: string;
   address: string;
+  staffEmailAlerts: boolean;
   orderNotificationEmails: string[];
   rfpEmail: string;
   paymentMethods: { cod: boolean; bankTransfer: boolean };

@@ -76,6 +76,12 @@ describe('settingsSchema (SPEC §5.14)', () => {
     expect(issues(settingsSchema, { ...settings, whatsapp: '021 34567890' }).map((i) => i.path)).toEqual([['whatsapp']]);
   });
 
+  it('defaults staff email alerts off and accepts only a boolean', () => {
+    expect(settingsSchema.parse(settings).staffEmailAlerts).toBe(false);
+    expect(settingsSchema.parse({ ...settings, staffEmailAlerts: true }).staffEmailAlerts).toBe(true);
+    expect(settingsSchema.safeParse({ ...settings, staffEmailAlerts: 'false' }).success).toBe(false);
+  });
+
   it('checks notification emails', () => {
     expect(issues(settingsSchema, { ...settings, orderNotificationEmails: ['not-an-email'] }).map((i) => i.path)).toEqual([
       ['orderNotificationEmails', 0],
