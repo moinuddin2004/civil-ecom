@@ -10,6 +10,7 @@ import { EmailVerificationToken, EmailVerificationTokenSchema } from './email-ve
 import { EmailVerificationMigration } from './email-verification-migration.js';
 import { Homepage, HomepageSchema } from './homepage.model.js';
 import { ImportJob, ImportJobSchema } from './import-job.model.js';
+import { Notification, NotificationSchema } from './notification.model.js';
 import { Order, OrderSchema } from './order.model.js';
 import { PasswordReset, PasswordResetSchema } from './password-reset.model.js';
 import { Product, ProductSchema } from './product.model.js';
@@ -42,6 +43,7 @@ const MODELS = MongooseModule.forFeature([
   { name: Settings.name, schema: SettingsSchema },
   { name: ImportJob.name, schema: ImportJobSchema },
   { name: AuditLog.name, schema: AuditLogSchema },
+  { name: Notification.name, schema: NotificationSchema },
 ]);
 
 @Global()

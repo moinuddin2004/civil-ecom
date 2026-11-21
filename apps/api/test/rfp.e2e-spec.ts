@@ -7,7 +7,7 @@ import { createTestApp, type TestApp } from './utils/test-app.js';
 
 const COMPANY_SITE = 'https://aricon.com.pk';
 
-/** Company-website inquiries (SPEC §7.2): cross-origin from the allowlist only, emailed, not stored. */
+/** Company-website inquiries (SPEC §7.2): cross-origin from the allowlist only, routed through notifications. */
 describe('POST /api/public/rfp', () => {
   let testApp: TestApp;
   let server: Parameters<typeof request>[0];
@@ -37,7 +37,7 @@ describe('POST /api/public/rfp', () => {
     await testApp?.close();
   });
 
-  it('accepts the form from the company website and emails it to the RFP address', async () => {
+  it('accepts the form from the company website and passes the RFP address to the notification service', async () => {
     const res = await request(server).post('/api/public/rfp').set('Origin', COMPANY_SITE).send(inquiry).expect(204);
     expect(res.headers['access-control-allow-origin']).toBe(COMPANY_SITE);
     expect(notify).toHaveBeenCalledWith(

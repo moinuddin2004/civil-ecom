@@ -1,6 +1,7 @@
+import type { Permission } from '@aricon/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Types, type ClientSession, type Model } from 'mongoose';
+import mongoose, { Types, type ClientSession, type Model, type QueryFilter } from 'mongoose';
 import { BaseRepository } from '../../database/base.repository.js';
 import {
   User,
@@ -263,6 +264,21 @@ export class UsersRepository extends BaseRepository<User, UserLean> {
       .sort({ role: 1, name: 1 })
       .lean<UserLean[]>()
       .exec();
+  }
+
+  /** Active recipient IDs for staff alerts, with administrators included implicitly. */
+  async notificationRecipients(permission?: Permission, adminOnly = false): Promise<Types.ObjectId[]> {
+    const roles: QueryFilter<User>[] = [{ role: 'ADMIN' }, { role: 'STAFF', ...(permission && { permissions: permission }) }];
+    const users = await this.model
+      .find({
+        status: 'active',
+        deletedAt: trusted({ $exists: false }),
+        ...(adminOnly ? { role: 'ADMIN' } : { $or: roles }),
+      })
+      .select('_id')
+      .lean<Pick<UserLean, '_id'>[]>()
+      .exec();
+    return users.map((user) => user._id);
   }
 
   /** Active admins other than `exceptId` (SPEC §4.5 rule 4: there must always be one). */

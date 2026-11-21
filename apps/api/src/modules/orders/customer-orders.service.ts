@@ -66,6 +66,7 @@ export class CustomerOrdersService {
     const slugs = dto.items.flatMap((item) => (item.productSlug ? [CACHE_TAGS.product(item.productSlug)] : []));
     this.revalidation.revalidate([CACHE_TAGS.catalog, ...slugs], REVALIDATE_STOCK_MS);
     await this.notifications.notify('order.cancelled', {
+      userId: String(cancelled.userId),
       to: cancelled.user.email,
       name: cancelled.user.name,
       orderNumber: cancelled.orderNumber,

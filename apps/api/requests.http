@@ -582,6 +582,7 @@ Content-Type: application/json
   "whatsapp": "0300 1234567",
   "email": "shop@aricon.com.pk",
   "address": "Shahrah-e-Faisal, Karachi",
+  "staffEmailAlerts": false,
   "orderNotificationEmails": ["orders@aricon.com.pk"],
   "rfpEmail": "projects@aricon.com.pk",
   "paymentMethods": { "cod": true, "bankTransfer": true },
@@ -595,3 +596,32 @@ Content-Type: application/json
 
 ### Audit log
 GET {{api}}/admin/audit-logs?entity=product&action=product.price_changed&from=2026-09-01
+
+
+### Customer notifications (sign in as a customer first)
+GET {{api}}/notifications?page=1&pageSize=10&unreadOnly=true
+
+###
+GET {{api}}/notifications/unread-count
+
+### Replace the id below with an id from the customer inbox
+POST {{api}}/notifications/0123456789abcdef01234567/read
+Origin: {{origin}}
+
+###
+POST {{api}}/notifications/read-all
+Origin: {{origin}}
+
+### Staff notifications (sign in as staff or admin first)
+GET {{api}}/admin/notifications?page=1&pageSize=10
+
+###
+GET {{api}}/admin/notifications/unread-count
+
+### Replace the id below with an id from the staff inbox
+POST {{api}}/admin/notifications/0123456789abcdef01234567/read
+Origin: {{origin}}
+
+###
+POST {{api}}/admin/notifications/read-all
+Origin: {{origin}}

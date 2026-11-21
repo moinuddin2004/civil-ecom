@@ -79,14 +79,17 @@ export class ReceiptsService {
       throw error;
     }
 
-    const settings = await this.settings.get();
-    if (settings.orderNotificationEmails.length > 0) {
-      await this.notifications.notify('order.receipt_uploaded.staff', {
-        to: settings.orderNotificationEmails,
-        orderNumber: updated.orderNumber,
-        adminUrl: `${this.config.get('APP_URL')}/admin/orders/${String(updated._id)}`,
-      });
-    }
+    const orderId = String(updated._id);
+    const to = await this.settings.get().then((settings) => settings.orderNotificationEmails).catch(() => {
+      this.logger.error('Email recipients for "order.receipt_uploaded.staff" could not be loaded');
+      return [];
+    });
+    await this.notifications.notify('order.receipt_uploaded.staff', {
+      orderId,
+      to,
+      orderNumber: updated.orderNumber,
+      adminUrl: `${this.config.get('APP_URL')}/admin/orders/${orderId}`,
+    });
     return this.customerOrders.toDto(updated);
   }
 

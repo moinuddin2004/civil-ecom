@@ -9,12 +9,13 @@ export interface EmailOrderLine {
   lineTotal: number;
 }
 
-/** Email events (SPEC §11) and what each email needs. The list grows with each feature. */
+/** Notification events (SPEC §11) and the data needed by their delivery channels. */
 export interface NotificationPayloads {
   'user.welcome': { to: string; name: string; shopUrl: string };
   'auth.password_reset': { to: string; name: string; resetUrl: string; expiresInMinutes: number };
   'auth.verify_email': { to: string; name: string; verifyUrl: string; expiresInMinutes: number };
   'order.placed': {
+    userId: string;
     to: string;
     name: string;
     orderNumber: string;
@@ -32,6 +33,7 @@ export interface NotificationPayloads {
     bankTransfer: { accounts: { bankName: string; accountTitle: string; accountNumber: string; iban: string | null }[]; instructions: string } | null;
   };
   'order.placed.staff': {
+    orderId: string;
     to: string[];
     orderNumber: string;
     customerName: string;
@@ -41,14 +43,15 @@ export interface NotificationPayloads {
     paymentMethod: PaymentMethod;
     adminUrl: string;
   };
-  'order.cancelled': { to: string; name: string; orderNumber: string; reason: string; orderUrl: string };
-  'order.confirmed': { to: string; name: string; orderNumber: string; orderUrl: string };
-  'order.dispatched': { to: string; name: string; orderNumber: string; orderUrl: string; riderName: string; riderPhone: string };
-  'order.delivered': { to: string; name: string; orderNumber: string; orderUrl: string; invoiceUrl: string };
-  'order.payment_received': { to: string; name: string; orderNumber: string; orderUrl: string };
-  'order.payment_rejected': { to: string; name: string; orderNumber: string; reason: string; uploadUrl: string };
-  'order.receipt_uploaded.staff': { to: string[]; orderNumber: string; adminUrl: string };
+  'order.cancelled': { userId: string; to: string; name: string; orderNumber: string; reason: string; orderUrl: string };
+  'order.confirmed': { userId: string; to: string; name: string; orderNumber: string; orderUrl: string };
+  'order.dispatched': { userId: string; to: string; name: string; orderNumber: string; orderUrl: string; riderName: string; riderPhone: string };
+  'order.delivered': { userId: string; to: string; name: string; orderNumber: string; orderUrl: string; invoiceUrl: string };
+  'order.payment_received': { userId: string; to: string; name: string; orderNumber: string; orderUrl: string };
+  'order.payment_rejected': { userId: string; to: string; name: string; orderNumber: string; reason: string; uploadUrl: string };
+  'order.receipt_uploaded.staff': { orderId: string; to: string[]; orderNumber: string; adminUrl: string };
   'rfp.inquiry': {
+    rfpId: string;
     to: string;
     /** Replies go straight to the person who asked. */
     replyTo: string;

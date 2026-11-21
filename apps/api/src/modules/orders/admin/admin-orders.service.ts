@@ -319,6 +319,7 @@ export class AdminOrdersService {
     const orderUrl = `${appUrl}/account/orders/${order.orderNumber}`;
     if (decision.approve) {
       await this.notifications.notify('order.payment_received', {
+        userId: String(order.userId),
         to: order.user.email,
         name: order.user.name,
         orderNumber: order.orderNumber,
@@ -326,6 +327,7 @@ export class AdminOrdersService {
       });
     } else {
       await this.notifications.notify('order.payment_rejected', {
+        userId: String(order.userId),
         to: order.user.email,
         name: order.user.name,
         orderNumber: order.orderNumber,
@@ -352,6 +354,7 @@ export class AdminOrdersService {
     if (order.status === from) return;
     const appUrl = this.config.get('APP_URL');
     const base = {
+      userId: String(order.userId),
       to: order.user.email,
       name: order.user.name,
       orderNumber: order.orderNumber,

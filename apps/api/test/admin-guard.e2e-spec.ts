@@ -34,6 +34,11 @@ const ANY_STAFF = new Set([
   'POST /api/admin/auth/change-password',
   'GET /api/admin/dashboard',
   'GET /api/admin/permissions',
+  // Inbox routes authorize any staff member and then scope each operation to their own visible rows.
+  'GET /api/admin/notifications',
+  'GET /api/admin/notifications/unread-count',
+  'POST /api/admin/notifications/:id/read',
+  'POST /api/admin/notifications/read-all',
 ]);
 
 describe('Admin route walk', () => {
@@ -85,7 +90,7 @@ describe('Admin route walk', () => {
     expect(failures).toEqual([]);
   });
 
-  it('refuses a staff member without permissions everywhere but their own account and the dashboard', async () => {
+  it('refuses a staff member without permissions on routes that require permissions', async () => {
     const failures: string[] = [];
     for (const { method, path } of routes) {
       const key = `${method.toUpperCase()} ${path}`;

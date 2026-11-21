@@ -33,6 +33,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.placed',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -50,6 +51,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.placed.staff',
           {
+            orderId: '0123456789abcdef01234567',
             to: [],
             orderNumber: 'ARC-2026-000001',
             customerName: 'A',
@@ -65,6 +67,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.receipt_uploaded.staff',
           {
+            orderId: '0123456789abcdef01234567',
             to: [],
             orderNumber: 'ARC-2026-000001',
             adminUrl: `${store.appUrl}/admin/orders/1`,
@@ -75,6 +78,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.payment_received',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -86,6 +90,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.payment_rejected',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -98,6 +103,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.confirmed',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -109,6 +115,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.dispatched',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -122,6 +129,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.delivered',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -134,6 +142,7 @@ describe('renderEmail', () => {
         renderEmail(
           'order.cancelled',
           {
+            userId: '0123456789abcdef01234567',
             to: 'a@example.com',
             name: 'A',
             orderNumber: 'ARC-2026-000001',
@@ -146,6 +155,7 @@ describe('renderEmail', () => {
         renderEmail(
           'rfp.inquiry',
           {
+            rfpId: '0123456789abcdef01234567',
             to: 'sales@example.com',
             replyTo: 'a@example.com',
             company: 'Aricon',
@@ -173,6 +183,7 @@ describe('renderEmail', () => {
     const email = renderEmail(
       'order.placed',
       {
+        userId: '0123456789abcdef01234567',
         to: 'ahmed@example.com',
         name: 'Ahmed',
         orderNumber: 'ARC-2026-000123',
@@ -220,6 +231,7 @@ describe('renderEmail', () => {
     const email = renderEmail(
       'rfp.inquiry',
       {
+        rfpId: '0123456789abcdef01234567',
         to: 'sales@aricon.com.pk',
         replyTo: 'x@example.com',
         company: '<script>alert(1)</script>',

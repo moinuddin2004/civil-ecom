@@ -264,6 +264,7 @@ export class OrderPlacementService {
   private async notifyPlaced(order: OrderLean, settings: StoreSettings): Promise<void> {
     const appUrl = this.config.get('APP_URL');
     await this.notifications.notify('order.placed', {
+      userId: String(order.userId),
       to: order.user.email,
       name: order.user.name,
       orderNumber: order.orderNumber,
@@ -294,17 +295,16 @@ export class OrderPlacementService {
             }
           : null,
     });
-    if (settings.orderNotificationEmails.length > 0) {
-      await this.notifications.notify('order.placed.staff', {
-        to: settings.orderNotificationEmails,
-        orderNumber: order.orderNumber,
-        customerName: order.user.name,
-        customerPhone: order.user.phone,
-        areaName: order.shippingAddress.areaName,
-        total: order.total,
-        paymentMethod: order.paymentMethod,
-        adminUrl: `${appUrl}/admin/orders/${String(order._id)}`,
-      });
-    }
+    await this.notifications.notify('order.placed.staff', {
+      orderId: String(order._id),
+      to: settings.orderNotificationEmails,
+      orderNumber: order.orderNumber,
+      customerName: order.user.name,
+      customerPhone: order.user.phone,
+      areaName: order.shippingAddress.areaName,
+      total: order.total,
+      paymentMethod: order.paymentMethod,
+      adminUrl: `${appUrl}/admin/orders/${String(order._id)}`,
+    });
   }
 }

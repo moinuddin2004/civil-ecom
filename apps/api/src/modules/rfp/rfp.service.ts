@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import type { RfpDto } from './rfp.dto.js';
 
-/** Company-website inquiries (SPEC §7.2): emailed to `settings.rfpEmail`; nothing is stored. */
+/** Company-website inquiries (SPEC §7.2) go to admins through the notification service. */
 @Injectable()
 export class RfpService {
   private readonly logger = new Logger(RfpService.name);
@@ -17,14 +18,13 @@ export class RfpService {
     // A filled honeypot is a bot: answer like a success so it learns nothing, send nothing.
     if (input.website?.trim()) return;
 
-    const { rfpEmail } = await this.settings.get();
-    if (!rfpEmail) {
-      // Never log the inquiry itself (personal data); just make the missing setting visible.
-      this.logger.error('A company-website inquiry arrived but no RFP email is set in Settings; it was not sent.');
-      return;
-    }
+    const to = await this.settings.get().then((settings) => settings.rfpEmail).catch(() => {
+      this.logger.error('Email recipient for "rfp.inquiry" could not be loaded');
+      return '';
+    });
     await this.notifications.notify('rfp.inquiry', {
-      to: rfpEmail,
+      rfpId: randomUUID(),
+      to,
       replyTo: input.email,
       company: input.company,
       contactPerson: input.contactPerson,
