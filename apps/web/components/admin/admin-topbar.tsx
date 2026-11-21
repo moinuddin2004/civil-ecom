@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { toast } from 'sonner';
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { sidebarCollapsedStore } from '@/lib/admin/sidebar-store';
 import { useDebouncedValue } from '@/lib/hooks/use-debounced-value';
@@ -99,6 +100,7 @@ export function AdminTopbar({ me }: AdminTopbarProps) {
         </form>
 
         <div className="ml-auto flex items-center gap-3">
+          <NotificationBell key={me.user.id} scope="admin" userId={me.user.id} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button

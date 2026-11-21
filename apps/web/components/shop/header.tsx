@@ -3,6 +3,7 @@
 import type { CategoryNode, DeliveryAreaDTO } from '@aricon/shared';
 import { LayoutGrid, MessageCircle, PackageSearch, Phone, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
+import { NotificationBell } from '@/components/notifications/notification-bell';
 import { useCart } from '@/lib/cart/cart-context';
 import { routes } from '@/lib/routes';
 import { useCustomer } from '@/lib/session/customer-session';
@@ -62,6 +63,7 @@ export function Header({ categories, areas, whatsapp, phone }: HeaderProps) {
             <div className="hidden md:block">
               <AreaSelector areas={areas} tone="onSurface" />
             </div>
+            {customer ? <NotificationBell key={customer.id} scope="customer" userId={customer.id} /> : null}
             <Link
               href={customer ? routes.account : routes.login()}
               aria-label={customer ? 'My account' : 'Log in'}

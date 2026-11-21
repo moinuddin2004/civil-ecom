@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutGrid, LogOut, MapPin, Package, User } from 'lucide-react';
+import { Bell, LayoutGrid, LogOut, MapPin, Package, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { toast } from 'sonner';
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 const NAV_ITEMS = [
   { href: routes.account, label: 'Overview', icon: LayoutGrid },
   { href: routes.accountOrders, label: 'Orders', icon: Package },
+  { href: routes.accountNotifications, label: 'Notifications', icon: Bell },
   { href: routes.accountAddresses, label: 'Addresses', icon: MapPin },
   { href: routes.accountProfile, label: 'Profile', icon: User },
 ] as const;

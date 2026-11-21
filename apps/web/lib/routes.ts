@@ -39,10 +39,12 @@ export const routes = {
   forgotPassword: '/forgot-password',
   account: '/account',
   accountOrders: '/account/orders',
+  accountNotifications: '/account/notifications',
   accountOrder: (orderNumber: string) => `/account/orders/${orderNumber}`,
   accountAddresses: '/account/addresses',
   accountProfile: '/account/profile',
   admin: '/admin',
+  adminNotifications: '/admin/notifications',
   adminLogin: (next?: string) => withQuery('/admin/login', { next }),
   adminChangePassword: '/admin/change-password',
 } as const;
