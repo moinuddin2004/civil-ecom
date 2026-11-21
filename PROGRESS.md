@@ -15,6 +15,7 @@
 - User soft delete (2026-11-14, SPEC §6.12): customers and staff can be soft-deleted and restored through the API; deleted accounts retain order/audit history, cannot sign in, and have sessions revoked. Deleted accounts are hidden in the UI; customer delete/restore uses `customers.delete`, and staff actions are ADMIN-only with self and last-active-admin guards. Active users may reuse deleted users’ email addresses and phone numbers; restoring a duplicate account is rejected.
 - Aricon email design (2026-11-14, SPEC §11): all notification events use the approved responsive email style, with per-event content, existing text alternatives, safe links, and store details preserved.
 - COD short/extra and finance reports (2026-11-13, SPEC §6.8, §7.3): the reason is saved on the order; admin order page shows expected/collected/short/extra; the orders list marks short or extra COD orders; the sales report shows revenue, discounts, delivery fees, collected vs still to collect and a by-payment-method table; the COD report shows expected vs collected, short/extra by rider and day and the list of differing orders; Excel exports include the new columns.
+- In-app notifications (2026-11-21, SPEC §11.2): storefront and admin bells with inbox pages, 30-day retention, and read state per recipient. Staff alerts use order permissions and ADMIN-only RFP routing. Customer order emails continue, and the audited staff email toggle defaults off.
 - [ ] Phase 5 — Hardening
 - [ ] Phase 6 — Deployment
 

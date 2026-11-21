@@ -31,7 +31,7 @@ Aricon Engineering Consultants (Karachi) is launching an online store for constr
 
 Online payments (cards / JazzCash / Easypaisa gateway), SMS/WhatsApp notifications and SMS OTP login, wallet/cashback, discount coupons, construction cost calculator, price-list pages with PDF download, delivery time slots, contractor credit accounts, rider app, mobile apps, blog. Guest checkout is intentionally not supported.
 
-Design for extension: `paymentMethod` is an enum that can grow; notifications go through one `notify()` service that currently sends email only.
+Design for extension: `paymentMethod` is an enum that can grow; notifications go through one `notify()` service for email and in-app delivery.
 
 ---
 
@@ -362,8 +362,9 @@ Indexes: `{ variantId: 1, at: -1 }`, `{ at: -1 }`, `{ reason: 1, at: -1 }`.
 | Field | Notes |
 |---|---|
 | `storeName`, `phone`, `whatsapp`, `email`, `address` | shown in footer/contact |
-| `orderNotificationEmails: string[]` | new order + receipt alerts |
-| `rfpEmail` | where company-website inquiries go |
+| `staffEmailAlerts: boolean` | optional copies of staff alerts by email, default false |
+| `orderNotificationEmails: string[]` | fallback recipients for new order and receipt alerts |
+| `rfpEmail` | fallback recipient for company-website inquiries |
 | `paymentMethods: { cod: boolean, bankTransfer: boolean }` | at least one must be true |
 | `codMaxOrderAmount: int?` | COD not offered above this total; null = no limit |
 | `defaultDeliveryFee: int` | used when an area has no fee |
@@ -385,6 +386,10 @@ Indexes: `{ at: -1 }`, `{ entity: 1, entityId: 1, at: -1 }`, `{ actorId: 1, at: 
 ### 5.17 Agenda
 
 Agenda uses its own `agendaJobs` collection.
+
+### 5.18 `notifications`
+
+One row per recipient and event/entity. Stores the audience, event, plain-text title and body, relative link, entity, access requirements, read time and timestamps. Indexes support recipient lists and unread counts, enforce uniqueness on recipient plus dedupe key, and expire rows 30 days after creation.
 
 ---
 
@@ -640,7 +645,7 @@ Defined in `packages/shared/src/order-status.ts` as a table used by API and UI.
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/api/public/track-order` `{ code }` | public, same-origin, 10 per 15 min per IP (§6.6b) |
-| POST | `/api/public/rfp` | CORS only from `RFP_CORS_ORIGINS`; `{ company, contactPerson, email, phone?, location?, service, brief, website }` (`website` = honeypot, must be empty); emails `settings.rfpEmail`; nothing stored |
+| POST | `/api/public/rfp` | CORS only from `RFP_CORS_ORIGINS`; `{ company, contactPerson, email, phone?, location?, service, brief, website }` (`website` = honeypot, must be empty); alerts admins in-app; optionally emails `settings.rfpEmail` (§11.2) |
 
 ### 7.3 Admin endpoints (`/api/admin/*`, admin session)
 
@@ -945,7 +950,7 @@ Date range picker (presets: today, 7 days, 30 days, this month, custom). Sales: 
 
 ### 10.12 Settings (ADMIN)
 
-Sections: Store info; Notifications (order emails, RFP email); Payments (COD on/off, COD max order amount, bank transfer on/off, bank accounts repeater, instructions); Delivery (default delivery fee); Inventory (low-stock default); Pages (Markdown editors for about, FAQ, contact, refund, delivery, privacy, terms). Save writes an audit log with changed fields and revalidates affected pages.
+Sections: Store info; Notifications (staff email toggle, order email addresses, RFP email address); Payments (COD on/off, COD max order amount, bank transfer on/off, bank accounts repeater, instructions); Delivery (default delivery fee); Inventory (low-stock default); Pages (Markdown editors for about, FAQ, contact, refund, delivery, privacy, terms). Save writes an audit log with changed fields and revalidates affected pages.
 
 ### 10.13 Audit log (ADMIN)
 
@@ -953,13 +958,16 @@ Table: time, user, role, action, entity (link), summary; filters: user, entity, 
 
 ---
 
-## 11. Emails
+## 11. Notifications
+
+### 11.1 Emails
 
 Sent through one `notify(event, payload)` service → Agenda job `send-email` (3 retries, exponential backoff; failures logged, never block the request). Every event uses the approved Aricon email design: a responsive white card, ARICON brand header, event kicker and headline, soft blue/pink/lavender accents, clear order details and buttons, and the store contact footer. Keep HTML + plain-text versions, escape dynamic content, and use safe `APP_URL` links.
 
 | Event | To | Content |
 |---|---|---|
 | `user.welcome` | customer | Welcome, link to shop |
+| `auth.verify_email` | customer | Email verification link |
 | `auth.password_reset` | customer | Reset link (60 min) |
 | `order.placed` | customer | Order number, items, totals, payment method; bank transfer: bank accounts + instructions + upload link |
 | `order.placed.staff` | `settings.orderNotificationEmails` | Order number, customer, area, total, payment method, admin link |
@@ -971,6 +979,22 @@ Sent through one `notify(event, payload)` service → Agenda job `send-email` (3
 | `order.delivered` | customer | Delivered, invoice link |
 | `order.cancelled` | customer | Reason |
 | `rfp.inquiry` | `settings.rfpEmail` | All RFP fields, reply-to = inquirer email |
+
+### 11.2 In-app notifications
+
+| Audience | Events | Email |
+|---|---|---|
+| Customer | Order placed, confirmed, dispatched, delivered or cancelled (including self-cancellation), payment received or rejected | Always |
+| Active ADMIN and STAFF with `orders.view` | New order | Optional |
+| Active ADMIN and STAFF with `orders.verify_payment` | Receipt uploaded | Optional |
+| Active ADMIN | RFP inquiry (contact details and a brief excerpt, linking to the dashboard) | Optional |
+| Customer | Welcome, email verification and password reset are email-only | Always |
+
+`settings.staffEmailAlerts` defaults to false. Enabling it sends staff email to the existing order alert addresses and RFP email address. In-app delivery runs after the business write commits and failures in either channel are handled independently.
+
+Customers use the storefront bell and `/account/notifications`. Staff use the admin bell and `/admin/notifications`. Unread counts refresh every 30 seconds while visible and on focus, and display as `99+` above 99. Opening the bell loads the 10 newest notifications. Notifications are retained for 30 days via a MongoDB TTL index.
+
+Each namespace (`/api/notifications` for customers and `/api/admin/notifications` for staff) supports `GET /` (newest first, `page`, `pageSize` up to 100, `unreadOnly`), `GET /unread-count`, `POST /:id/read`, and `POST /read-all`. The API scopes every operation to the signed-in recipient and audience. Staff alerts also require the original permission or ADMIN role where applicable. An inaccessible notification id returns 404.
 
 ---
 
