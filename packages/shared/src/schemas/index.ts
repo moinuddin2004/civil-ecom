@@ -6,3 +6,4 @@ export * from './common.js';
 export * from './order.js';
 export * from './product.js';
 export * from './settings.js';
+export * from './notification.js';

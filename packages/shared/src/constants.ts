@@ -93,3 +93,7 @@ export const CACHE_TAGS = {
   category: (slug: string) => `category:${slug}`,
   brand: (slug: string) => `brand:${slug}`,
 } as const;
+
+export const NOTIFICATION_RETENTION_DAYS = 30;
+export const NOTIFICATION_POLL_MS = 30_000;
+export const NOTIFICATION_UNREAD_CAP = 99;

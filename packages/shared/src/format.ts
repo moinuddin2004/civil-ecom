@@ -1,6 +1,18 @@
 import { TIMEZONE } from './constants.js';
 import { UNIT_LABELS, type Unit } from './enums.js';
 
+const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+/** Relative time for recent events, then a date in the store's Karachi timezone. */
+export function formatRelativeTime(date: Date | string | number, now = Date.now()): string {
+  const timestamp = new Date(date).getTime();
+  const minutes = Math.floor(Math.max(0, now - timestamp) / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return relativeTime.format(-minutes, 'minute');
+  if (minutes < 24 * 60) return relativeTime.format(-Math.floor(minutes / 60), 'hour');
+  return formatDate(date);
+}
+
 /**
  * Display formatting (SPEC §6.13). Money is integer PKR; dates are stored in UTC and shown in
  * Asia/Karachi.

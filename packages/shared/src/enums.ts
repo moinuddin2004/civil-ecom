@@ -294,3 +294,18 @@ export const PRODUCT_SORT_LABELS: Record<ProductSort, string> = {
   price_desc: "Price: high to low",
   newest: "Newest",
 };
+
+export const IN_APP_NOTIFICATION_EVENTS = [
+  'order.placed',
+  'order.confirmed',
+  'order.dispatched',
+  'order.delivered',
+  'order.cancelled',
+  'order.payment_received',
+  'order.payment_rejected',
+  'order.placed.staff',
+  'order.receipt_uploaded.staff',
+  'rfp.inquiry',
+] as const;
+
+export type InAppNotificationEvent = (typeof IN_APP_NOTIFICATION_EVENTS)[number];
