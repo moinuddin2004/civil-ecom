@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import InsightCard from '@/components/cards/InsightCard.astro';
+import CTA from '@/components/sections/CTA.astro';
+
+const posts = (await getCollection('insights', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout
+  title="Insights"
+  description="Engineering perspectives from Aricon — structural design, sustainability, architecture and construction in Pakistan."
+  image="pages/insights.jpg"
+>
+  <PageHero
+    eyebrow="Journal"
+    title="Insights & ideas."
+    text="Perspectives from our engineers and architects on building better in Pakistan."
+    image="pages/insights.jpg"
+    crumbs={[{ label: 'Insights' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      {
+        posts.length > 0 ? (
+          <div class="grid">
+            {posts.map((post, i) => (
+              <div data-reveal style={`--reveal-delay:${(i % 3) * 90}`}>
+                <InsightCard post={post} heading="h2" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p class="muted">New articles are coming soon.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 3.5rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+</style>

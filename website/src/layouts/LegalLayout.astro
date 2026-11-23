@@ -1,0 +1,46 @@
+---
+/**
+ * Layout for simple text pages written in Markdown
+ * (privacy policy, terms…). See src/pages/privacy.md.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description?: string;
+    updated?: string;
+  };
+}
+
+const { title, description, updated } = Astro.props.frontmatter;
+---
+
+<BaseLayout title={title} description={description} overlayHeader={false}>
+  <section class="legal">
+    <div class="container container--narrow">
+      <header class="legal__head">
+        <p class="eyebrow">Legal</p>
+        <h1 class="h1">{title}</h1>
+        {updated && <p class="muted">Last updated: {updated}</p>}
+      </header>
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 6rem));
+    padding-bottom: var(--section-y);
+  }
+  .legal__head {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: 2.5rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+</style>

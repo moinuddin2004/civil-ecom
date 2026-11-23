@@ -1,0 +1,288 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import ContactForm from '@/components/sections/ContactForm.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Button from '@/components/ui/Button.astro';
+
+import { site } from '@/config/site';
+import { faqs } from '@/data/faq';
+
+const hq = site.offices[0];
+const mapHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hq.lines.join(', '))}`;
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(hq.mapQuery)}&z=15&output=embed`;
+---
+
+<BaseLayout
+  title="Contact"
+  description="Request a proposal from Aricon Engineering Consultants. Offices in Karachi, Lahore and Islamabad."
+  image="pages/contact.jpg"
+>
+  <PageHero
+    eyebrow="Request for proposal"
+    title="Initiate a project."
+    text="Speak with our senior engineering directors about technical requirements, zoning feasibility and the scope of your next development."
+    image="pages/contact.jpg"
+    crumbs={[{ label: 'Contact' }]}
+  >
+    <Button href="#inquiry" variant="outline">Go to inquiry form</Button>
+  </PageHero>
+
+  <section class="section">
+    <div class="container contact">
+      <aside class="contact__info" data-reveal>
+        <div class="info-block">
+          <p class="eyebrow eyebrow--plain">{hq.label}</p>
+          <address>
+            {
+              hq.lines.map((l) => (
+                <>
+                  {l}
+                  <br />
+                </>
+              ))
+            }
+          </address>
+          <a class="text-link" href={mapHref}>Get directions to the Karachi office</a>
+        </div>
+
+        <ul class="info-list" role="list">
+          <li>
+            <Icon name="phone" />
+            <div>
+              <span class="info-list__label">Direct line</span>
+              <a href={`tel:${site.contact.phoneRaw}`}>{site.contact.phone}</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="whatsapp" />
+            <div>
+              <span class="info-list__label">WhatsApp</span>
+              <a href={`https://wa.me/${site.contact.whatsapp}`} target="_blank" rel="noopener noreferrer">Chat with us</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="mail" />
+            <div>
+              <span class="info-list__label">Email</span>
+              <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="clock" />
+            <div>
+              <span class="info-list__label">Office hours</span>
+              <span>{site.contact.hours}</span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="info-offices">
+          {
+            site.offices.slice(1).map((o) => (
+              <div>
+                <p class="eyebrow eyebrow--plain">{o.city}</p>
+                <p class="muted">{o.lines.join(', ')}</p>
+              </div>
+            ))
+          }
+        </div>
+      </aside>
+
+      <div class="contact__form" id="inquiry" data-reveal style="--reveal-delay:120">
+        <h2 class="h3">Tell us about your project</h2>
+        <p class="muted">Fields marked <span class="accent">*</span> are required. We reply within one working day.</p>
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <div class="container">
+    <details class="map">
+      <summary>View the Karachi office map <Icon name="chevron-down" /></summary>
+      <iframe title={`${site.legalName} — ${hq.city} headquarters`} src={mapSrc}
+        loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </details>
+  </div>
+
+  <!-- FAQ -->
+  <section class="section" aria-labelledby="faq-title">
+    <div class="container faq-wrap">
+      <SectionHeader eyebrow="FAQ" align="stack">
+        <h2 id="faq-title" class="h2">Common questions.</h2>
+      </SectionHeader>
+      <div class="faq">
+        {
+          faqs.map((f) => (
+            <details class="faq__item" name="faq">
+              <summary>
+                {f.q}
+                <Icon name="plus" />
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .contact__info {
+    display: grid;
+    gap: 2.5rem;
+    align-content: start;
+  }
+  .info-block {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .info-block address {
+    font-style: normal;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-2xl);
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+  .info-list {
+    display: grid;
+    border-top: 1px solid var(--color-line);
+  }
+  .info-list li {
+    display: flex;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .info-list :global(svg) {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.2rem;
+    color: var(--color-accent);
+  }
+  .info-list div {
+    display: grid;
+  }
+  .info-list__label {
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+  .info-list a {
+    transition: color var(--dur-fast);
+  }
+  .info-list a:hover {
+    color: var(--color-accent);
+  }
+  .info-offices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    font-size: var(--text-sm);
+  }
+  .info-offices div {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .contact__form {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg-elevated);
+    border-top: 2px solid var(--color-accent);
+  }
+  .contact__form > :global(form) {
+    margin-top: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .contact {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      gap: 5rem;
+    }
+  }
+
+  .map {
+    border-block: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .map summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .map summary::-webkit-details-marker { display: none; }
+  .map[open] summary :global(svg) { transform: rotate(180deg); }
+  .map iframe {
+    display: block;
+    width: 100%;
+    height: clamp(20rem, 45vh, 28rem);
+    border: 0;
+    filter: var(--map-filter);
+  }
+
+  .faq-wrap {
+    display: grid;
+    gap: 1rem;
+  }
+  .faq {
+    border-top: 1px solid var(--color-line);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .faq__item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--text-lg);
+    font-weight: 500;
+    transition: color var(--dur-fast);
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__item summary:hover {
+    color: var(--color-accent);
+  }
+  .faq__item summary :global(svg) {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .faq__item[open] summary :global(svg) {
+    transform: rotate(45deg);
+    color: var(--color-accent);
+  }
+  .faq__item p {
+    padding-bottom: 1.5rem;
+    color: var(--color-text-muted);
+    max-width: 65ch;
+  }
+  @media (min-width: 1000px) {
+    .faq-wrap {
+      grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+      gap: 5rem;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import { sectors } from '@/data/sectors';
+import { img } from '@/lib/images';
+import { pad } from '@/lib/utils';
+---
+
+<ul class="sgrid" role="list">
+  {
+    sectors.map((s, i) => (
+      <li class="sgrid__item zoom-trigger" data-reveal style={`--reveal-delay:${(i % 4) * 70}`}>
+        <a href={`/projects?category=${s.id}#portfolio`} class="sgrid__link">
+          <div class="zoom-frame sgrid__media">
+            <Image
+              src={img(s.image)}
+              alt=""
+              widths={[400, 640, 900]}
+              sizes="(min-width: 1000px) 25vw, (min-width: 640px) 50vw, 88px"
+              loading="lazy"
+            />
+          </div>
+          <div class="sgrid__body">
+            <span class="mono-num">{pad(i + 1)}</span>
+            <h3 class="sgrid__title">{s.title}</h3>
+            <p class="sgrid__desc">{s.description}</p>
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .sgrid {
+    display: grid;
+    gap: 1px;
+    border: 1px solid var(--color-line);
+    background: var(--color-line);
+  }
+  .sgrid__item { background: var(--color-surface); }
+  .sgrid__link {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    height: 100%;
+  }
+  .sgrid__media :global(img) { height: 100%; object-fit: cover; }
+  .sgrid__body {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    padding: 1rem;
+  }
+  .sgrid__title { font-size: var(--text-xl); line-height: 1.1; }
+  .sgrid__desc { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .sgrid__link:is(:hover, :focus-visible) .sgrid__title { color: var(--color-accent); }
+  @media (min-width: 640px) {
+    .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sgrid__link { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .sgrid__media { aspect-ratio: 16 / 10; }
+    .sgrid__body { padding: 1.25rem; }
+  }
+  @media (min-width: 1000px) {
+    .sgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

@@ -1,0 +1,290 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import CTA from '@/components/sections/CTA.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+import { openings, benefits } from '@/data/careers';
+import { site } from '@/config/site';
+import { img } from '@/lib/images';
+import { pad } from '@/lib/utils';
+
+const applyHref = (title: string) =>
+  `mailto:${site.contact.careersEmail}?subject=${encodeURIComponent(`Application — ${title}`)}`;
+---
+
+<BaseLayout
+  title="Careers"
+  description="Join Aricon’s team of engineers and architects in Karachi, Lahore and Islamabad and work on landmark projects across Pakistan."
+  image="pages/careers.jpg"
+>
+  <PageHero
+    eyebrow={openings.length > 0 ? `We’re hiring · ${openings.length} open roles` : 'Careers'}
+    title="Build what lasts with us."
+    text="Join a team of PEC-registered engineers and architects shaping Pakistan’s skylines and communities."
+    image="pages/careers.jpg"
+    crumbs={[{ label: 'Careers' }]}
+  >
+    {openings.length > 0 && <Button href="#openings" variant="outline">View open roles</Button>}
+  </PageHero>
+
+  <!-- Why join -->
+  <section class="section" aria-labelledby="why-title">
+    <div class="container why">
+      <div class="why__media" data-reveal>
+        <Image
+          src={img('about/partnership.jpg')}
+          alt="Aricon team members shaking hands"
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 1000px) 40vw, 100vw"
+          loading="lazy"
+        />
+      </div>
+      <div>
+        <SectionHeader eyebrow="Life at Aricon" align="stack">
+          <h2 id="why-title" class="h2">Why engineers choose us.</h2>
+        </SectionHeader>
+        <ul class="benefits" role="list">
+          {
+            benefits.map((b, i) => (
+              <li class="benefit" data-reveal style={`--reveal-delay:${i * 60}`}>
+                <span class="mono-num">{pad(i + 1)}</span>
+                <h3 class="benefit__title">{b.title}</h3>
+                <p class="muted">{b.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Openings -->
+  <section class="section section--elevated" id="openings" aria-labelledby="openings-title">
+    <div class="container">
+      <SectionHeader eyebrow="Open positions" text="Click a role to see details. Apply by email with your CV and portfolio.">
+        <h2 id="openings-title" class="h2">Current openings.</h2>
+      </SectionHeader>
+
+      {
+        openings.length > 0 ? (
+          <ul class="jobs" role="list">
+            {openings.map((job, i) => (
+              <li data-reveal style={`--reveal-delay:${i * 60}`}>
+                <details class="job" name="job">
+                  <summary class="job__summary">
+                    <span class="job__title">{job.title}</span>
+                    <span class="job__meta">
+                      <span>
+                        <Icon name="map-pin" /> {job.location}
+                      </span>
+                      <span>
+                        <Icon name="briefcase" /> {job.type}
+                      </span>
+                      <span>
+                        <Icon name="clock" /> {job.experience}
+                      </span>
+                    </span>
+                    <span class="job__toggle" aria-hidden="true">
+                      <Icon name="plus" />
+                    </span>
+                  </summary>
+                  <div class="job__body">
+                    <p class="job__dept eyebrow eyebrow--plain">{job.department}</p>
+                    <p>{job.summary}</p>
+                    <h4>Requirements</h4>
+                    <ul class="job__reqs">
+                      {job.requirements.map((r) => (
+                        <li>{r}</li>
+                      ))}
+                    </ul>
+                    <Button href={applyHref(job.title)}>Apply for this role</Button>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="muted">There are no open positions right now — but we’re always happy to hear from talented people.</p>
+        )
+      }
+
+      <div class="open-app" data-reveal>
+        <div>
+          <h3 class="h3">Don’t see your role?</h3>
+          <p class="muted">Send your CV and we’ll keep you in mind for future openings.</p>
+        </div>
+        <Button href={applyHref('General application')} variant="outline">Send your CV</Button>
+      </div>
+    </div>
+  </section>
+
+  <CTA eyebrow="Not looking for a job?" title="Start a project with us." />
+</BaseLayout>
+
+<style>
+  .why {
+    display: grid;
+    gap: 3rem;
+  }
+  .why__media {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+  }
+  .why__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .benefits {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .benefit {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.25rem 1rem;
+    padding-block: 1.4rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .benefit .mono-num {
+    grid-row: span 2;
+    padding-top: 0.35rem;
+  }
+  .benefit__title {
+    font-size: var(--text-xl);
+  }
+  @media (min-width: 640px) {
+    .benefits {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2rem;
+    }
+  }
+  @media (min-width: 1000px) {
+    .why {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 5rem;
+      align-items: center;
+    }
+  }
+
+  .jobs {
+    border-top: 1px solid var(--color-line);
+  }
+  .job {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .job__summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    padding-block: 1.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .job__summary::-webkit-details-marker {
+    display: none;
+  }
+  .job__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-2xl);
+    line-height: 1.1;
+    text-transform: uppercase;
+    transition: color var(--dur-fast);
+  }
+  .job__summary:hover .job__title {
+    color: var(--color-accent);
+  }
+  .job__meta {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+  .job__meta span {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .job__meta :global(svg) {
+    color: var(--color-accent);
+  }
+  .job__toggle {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    transition: transform var(--dur) var(--ease-out), background var(--dur);
+  }
+  .job[open] .job__toggle {
+    transform: rotate(45deg);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .job__body {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 62ch;
+    padding-bottom: 2rem;
+    color: var(--color-text-muted);
+  }
+  .job__body h4 {
+    margin-top: 0.5rem;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+  }
+  .job__reqs {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .job__reqs li::marker {
+    color: var(--color-accent);
+  }
+  .job__body :global(.btn) {
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 900px) {
+    .job__summary {
+      grid-template-columns: 1.2fr 1fr auto;
+    }
+    .job__meta {
+      grid-column: 2;
+    }
+    .job__toggle {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  .open-app {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg);
+  }
+  .open-app > div {
+    display: grid;
+    gap: 0.5rem;
+  }
+</style>

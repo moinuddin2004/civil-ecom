@@ -1,0 +1,75 @@
+---
+import { process } from '@/data/company';
+import { pad } from '@/lib/utils';
+---
+
+<ol class="process" role="list">
+  {
+    process.map((step, i) => (
+      <li class="process__step" data-reveal style={`--reveal-delay:${i * 90}`}>
+        <span class="process__num">{pad(i + 1)}</span>
+        <h3 class="process__title">{step.title}</h3>
+        <p class="process__text">{step.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .process {
+    display: grid;
+    gap: 0;
+    counter-reset: step;
+  }
+  .process__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 0.25rem 1rem;
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .process__num {
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .process__title {
+    font-size: var(--text-xl);
+    line-height: 1.1;
+  }
+  .process__text {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  @media (min-width: 900px) {
+    .process {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 1px solid var(--color-line);
+    }
+    .process__step {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 1rem;
+      padding: 2.25rem 1.5rem 0 0;
+      border-top: 0;
+    }
+    .process__step::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      background: var(--color-accent);
+      transform: rotate(45deg);
+    }
+    .process__num {
+      grid-row: auto;
+      font-size: 3rem;
+    }
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+/**
+ * Division links, services and responsive preview images.
+ */
+import { Image } from 'astro:assets';
+import { divisions, servicesByDivision } from '@/data/services';
+import { img } from '@/lib/images';
+import { pad } from '@/lib/utils';
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<ol class="dlist" role="list">
+  {
+    divisions.map((d, i) => (
+      <li class="dlist__row" data-reveal style={`--reveal-delay:${i * 80}`}>
+        <a href={`/services#${d.id}`} class="dlist__link">
+          <span class="mono-num dlist__num">{pad(i + 1)}</span>
+          <div class="dlist__head">
+            <h3 class="dlist__title">{d.title}</h3>
+            <p class="dlist__desc">{d.description}</p>
+          </div>
+          <ul class="dlist__services" role="list">
+            {servicesByDivision(d.id).map((s) => (
+              <li>{s.title}</li>
+            ))}
+          </ul>
+          <span class="dlist__arrow" aria-hidden="true">
+            <Icon name="arrow-up-right" />
+          </span>
+          <div class="dlist__thumb" aria-hidden="true">
+            <Image src={img(d.image)} alt="" width={480} height={320} loading="lazy" />
+          </div>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .dlist {
+    border-top: 1px solid var(--color-line);
+  }
+  .dlist__row {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .dlist__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem 1.5rem;
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    transition: padding var(--dur) var(--ease-out);
+  }
+  .dlist__num {
+    padding-top: 0.6rem;
+  }
+  .dlist__title {
+    font-size: var(--text-3xl);
+    transition: color var(--dur-fast);
+  }
+  .dlist__desc {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    max-width: 44ch;
+  }
+  .dlist__services {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .dlist__services li {
+    padding: 0.35rem 0.75rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-line);
+    border-radius: 99px;
+  }
+  .dlist__arrow {
+    grid-column: 3;
+    grid-row: 1;
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    font-size: 1.1rem;
+    transition: all var(--dur) var(--ease-out);
+  }
+  .dlist__thumb {
+    display: none;
+  }
+  .dlist__link:hover .dlist__title {
+    color: var(--color-accent);
+  }
+  .dlist__link:hover .dlist__arrow {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    transform: rotate(45deg);
+  }
+
+  @media (min-width: 1000px) {
+    .dlist__link {
+      grid-template-columns: 3rem minmax(0, 1.2fr) minmax(0, 1fr) auto auto;
+      align-items: start;
+    }
+    .dlist__services {
+      grid-column: 3;
+      grid-row: 1;
+      padding-top: 0.6rem;
+    }
+    .dlist__arrow {
+      grid-column: 5;
+    }
+    .dlist__thumb {
+      display: block;
+      grid-area: 1 / 4;
+      align-self: center;
+      width: clamp(5rem, 8vw, 7.5rem);
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+    }
+    .dlist__thumb :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+</style>

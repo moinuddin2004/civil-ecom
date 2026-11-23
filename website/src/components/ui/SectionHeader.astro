@@ -1,0 +1,82 @@
+---
+/**
+ * Standard section heading: eyebrow + title, with optional
+ * link on the right (e.g. "View all projects →").
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  link?: { label: string; href: string };
+  align?: 'split' | 'stack';
+  as?: 'h1' | 'h2' | 'h3';
+}
+
+const { eyebrow, title, text, link, align = 'split', as: Tag = 'h2' } = Astro.props;
+---
+
+<header class:list={['sh', `sh--${align}`]} data-reveal>
+  <div class="sh__main">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    {title && <Tag class="sh__title h2">{title}</Tag>}
+    <slot />
+  </div>
+  {
+    (text || link) && (
+      <div class="sh__side">
+        {text && <p class="sh__text">{text}</p>}
+        {link && (
+          <a class="link-arrow" href={link.href}>
+            {link.label}
+            <Icon name="arrow-right" />
+          </a>
+        )}
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .sh__main {
+    display: grid;
+    gap: 1.25rem;
+  }
+  /* `ch` here is measured in the display font, so titles wrap naturally */
+  .sh__main > :global(h1),
+  .sh__main > :global(h2),
+  .sh__main > :global(h3) {
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .sh__side {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    align-content: end;
+  }
+  .sh__text {
+    color: var(--color-text-muted);
+    max-width: 46ch;
+  }
+  @media (min-width: 900px) {
+    .sh--split {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 3rem;
+    }
+    .sh--split .sh__side {
+      justify-items: end;
+      text-align: right;
+    }
+    .sh--split .sh__text {
+      text-align: left;
+    }
+  }
+</style>

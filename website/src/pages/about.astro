@@ -1,0 +1,380 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import Stats from '@/components/sections/Stats.astro';
+import Philosophy from '@/components/sections/Philosophy.astro';
+import CTA from '@/components/sections/CTA.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+import { site } from '@/config/site';
+import { intro, mission, values, timeline, leadership } from '@/data/company';
+import { img } from '@/lib/images';
+import { pad } from '@/lib/utils';
+
+---
+
+<BaseLayout
+  title="About Us"
+  description="Since 2005, Aricon Engineering Consultants has grown into a PEC Tier-1 EPC partner for Pakistan’s leading developers, industries and public authorities."
+  image="pages/about.jpg"
+>
+  <PageHero
+    eyebrow={`Corporate profile · Est. ${site.foundedYear}`}
+    title="Built on precision."
+    text="Two decades of structural expertise, now a complete EPC partner — from master plan to final pour."
+    image="pages/about.jpg"
+    crumbs={[{ label: 'About' }]}
+  />
+
+  <!-- Story -->
+  <section class="section" aria-labelledby="story-title">
+    <div class="container story">
+      <div class="story__media" data-reveal>
+        <Image
+          src={img('about/site-team.jpg')}
+          alt="Aricon engineers on a construction site"
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 1000px) 45vw, 100vw"
+          loading="lazy"
+        />
+        <div class="story__badge">
+          <span class="story__badge-num">{new Date().getFullYear() - site.foundedYear}+</span>
+          <span>Years of engineering excellence</span>
+        </div>
+      </div>
+      <div class="story__text" data-reveal style="--reveal-delay:120">
+        <p class="eyebrow">Our story</p>
+        <h2 id="story-title" class="h2">{intro.title}</h2>
+        {intro.paragraphs.map((p) => <p class="muted">{p}</p>)}
+        <ul class="story__certs" role="list">
+          {
+            site.certifications.map((c) => (
+              <li>
+                <Icon name="shield" /> {c}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top">
+    <div class="container"><Stats columns={6} /></div>
+  </section>
+
+  <!-- Mission & vision -->
+  <section class="section section--elevated" aria-label="Mission and vision">
+    <div class="container mv">
+      <article class="mv__card" data-reveal>
+        <p class="eyebrow">Mission</p>
+        <p class="mv__text">{mission.mission}</p>
+      </article>
+      <article class="mv__card" data-reveal style="--reveal-delay:120">
+        <p class="eyebrow">Vision</p>
+        <p class="mv__text">{mission.vision}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="section" aria-labelledby="values-title">
+    <div class="container">
+      <SectionHeader eyebrow="What we stand for" text="Four principles guide every drawing, every decision and every site visit.">
+        <h2 id="values-title" class="h2">Our values.</h2>
+      </SectionHeader>
+      <ul class="values" role="list" data-reveal>
+        {
+          values.map((v, i) => (
+            <li class="values__item">
+              <span class="mono-num">{pad(i + 1)}</span>
+              <h3 class="values__title">{v.title}</h3>
+              <p class="muted">{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="section section--elevated" aria-labelledby="timeline-title">
+    <div class="container">
+      <SectionHeader eyebrow="Milestones">
+        <h2 id="timeline-title" class="h2">Two decades of growth.</h2>
+      </SectionHeader>
+      <ol class="timeline" role="list">
+        {
+          timeline.map((t, i) => (
+            <li class="timeline__item" data-reveal style={`--reveal-delay:${i * 70}`}>
+              <span class="timeline__year">{t.year}</span>
+              <h3 class="timeline__title">{t.title}</h3>
+              <p class="muted">{t.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Philosophy />
+
+  <!-- Leadership -->
+  <section class="section" aria-labelledby="team-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Leadership"
+        text="Senior engineers and architects who stay personally involved in every project."
+      >
+        <h2 id="team-title" class="h2">The people behind the work.</h2>
+      </SectionHeader>
+      <ul class="team" role="list">
+        {
+          leadership.map((m, i) => (
+            <li class="team__card" data-reveal style={`--reveal-delay:${i * 80}`}>
+              <h3 class="team__name">{m.name || m.role}</h3>
+              {m.name && <p class="team__role">{m.role}</p>}
+              <p class="team__cred muted">{m.credentials}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Offices -->
+  <section class="section section--flush-top" aria-labelledby="offices-title">
+    <div class="container">
+      <SectionHeader eyebrow="Presence" link={{ label: 'Contact us', href: '/contact' }}>
+        <h2 id="offices-title" class="h2">Three cities, one standard.</h2>
+      </SectionHeader>
+      <ul class="offices" role="list">
+        {
+          site.offices.map((o) => (
+            <li class="offices__item" data-reveal>
+              <p class="eyebrow eyebrow--plain">{o.label}</p>
+              <h3 class="offices__city">{o.city}</h3>
+              <address class="muted">
+                {o.lines.map((l) => (
+                  <>
+                    {l}
+                    <br />
+                  </>
+                ))}
+              </address>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .story {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  .story__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .story__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .story__badge {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    gap: 0.25rem;
+    max-width: 14rem;
+    padding: 1.5rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .story__badge-num {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 3.5rem;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .story__text {
+    display: grid;
+    gap: 1.5rem;
+    font-size: var(--text-lg);
+  }
+  .story__certs {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+  }
+  .story__certs li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .story__certs :global(svg) {
+    color: var(--color-accent);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  @media (min-width: 1000px) {
+    .story {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6rem;
+    }
+  }
+
+  .mv {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .mv__card {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(2rem, 4vw, 3.5rem);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg);
+  }
+  .mv__text {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-2xl);
+    line-height: 1.25;
+  }
+  @media (min-width: 900px) {
+    .mv {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1px;
+    background: var(--color-line);
+    border: 1px solid var(--color-line);
+  }
+  .values__item {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: 2.25rem 2rem;
+    background: var(--color-bg);
+    transition: background var(--dur);
+  }
+  .values__item:hover {
+    background: var(--color-surface);
+  }
+  .values__title {
+    font-size: var(--text-2xl);
+  }
+
+  .timeline {
+    display: grid;
+    gap: 0;
+    border-left: 1px solid var(--color-line-strong);
+    margin-left: 0.25rem;
+  }
+  .timeline__item {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0 0 2.5rem 2rem;
+  }
+  .timeline__item::before {
+    content: '';
+    position: absolute;
+    left: -4.5px;
+    top: 0.6rem;
+    width: 8px;
+    height: 8px;
+    background: var(--color-accent);
+    transform: rotate(45deg);
+  }
+  .timeline__year {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-3xl);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .timeline__title {
+    font-size: var(--text-xl);
+  }
+  @media (min-width: 1000px) {
+    .timeline {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border-left: 0;
+      border-top: 1px solid var(--color-line-strong);
+      margin-left: 0;
+    }
+    .timeline__item {
+      padding: 2rem 1.5rem 0 0;
+    }
+    .timeline__item::before {
+      left: 0;
+      top: -4.5px;
+    }
+  }
+
+  .team {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1.5rem;
+  }
+  .team__card {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .team__name {
+    font-size: var(--text-xl);
+  }
+  .team__role {
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .team__cred {
+    font-size: var(--text-sm);
+  }
+
+  .offices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    border-top: 1px solid var(--color-line);
+  }
+  .offices__item {
+    display: grid;
+    gap: 0.75rem;
+    padding: 2rem 2rem 2rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .offices__city {
+    font-size: var(--text-3xl);
+  }
+  .offices address {
+    font-style: normal;
+  }
+</style>

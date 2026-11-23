@@ -1,0 +1,99 @@
+---
+/**
+ * Floating "Chat on WhatsApp" button (bottom-right on every page).
+ * Number and pre-filled message come from src/config/site.ts → contact.
+ * It appears after the visitor scrolls a little, so it never covers the
+ * hero slideshow controls on first view.
+ */
+import { site } from '@/config/site';
+import Icon from './Icon.astro';
+
+const { whatsapp, whatsappMessage } = site.contact;
+const href = `https://wa.me/${whatsapp}${whatsappMessage ? `?text=${encodeURIComponent(whatsappMessage)}` : ''}`;
+---
+
+{
+  whatsapp && (
+    <a
+      class="wa"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with us on WhatsApp (opens in a new tab)"
+      data-wa
+    >
+      <Icon name="whatsapp" size={32} />
+      <span class="wa__label" aria-hidden="true">
+        Chat on WhatsApp
+      </span>
+    </a>
+  )
+}
+
+<style>
+  .wa {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    height: 56px;
+    min-width: 56px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    box-shadow: var(--shadow-lg);
+    transition:
+      opacity var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out),
+      visibility var(--dur),
+      gap var(--dur) var(--ease-out);
+  }
+  .wa :global(svg) {
+    flex-shrink: 0;
+  }
+  .wa__label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #09391d;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: max-width var(--dur) var(--ease-out);
+  }
+  /* Desktop: label slides out on hover / keyboard focus */
+  @media (hover: hover) {
+    .wa:hover,
+    .wa:focus-visible {
+      gap: 0.6rem;
+    }
+    .wa:hover .wa__label,
+    .wa:focus-visible .wa__label {
+      max-width: 12rem;
+    }
+  }
+  .wa:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+  }
+  /* Hidden until the visitor scrolls. Only applies when JS runs (html.js is set
+     before first paint), so there is no flash and it is always visible without JS. */
+  :global(.js) .wa:not([data-shown]) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px) scale(0.9);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const wa = document.querySelector<HTMLElement>('[data-wa]');
+  if (wa) {
+    const update = () => wa.toggleAttribute('data-shown', window.scrollY >= 160);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

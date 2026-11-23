@@ -1,0 +1,252 @@
+---
+/**
+ * Project inquiry form.
+ * - With `site.forms.web3formsKey` set, inquiries are emailed via Web3Forms.
+ * - Or with `site.forms.contactEndpoint`, JSON is POSTed to your own API.
+ * - If neither is set, it opens the visitor's email app with the
+ *   message pre-filled.
+ */
+import { site } from '@/config/site';
+import { contactForm } from '@/data/faq';
+import { divisions, servicesByDivision } from '@/data/services';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const web3Key = site.forms.web3formsKey;
+const endpoint = web3Key ? 'https://api.web3forms.com/submit' : site.forms.contactEndpoint;
+---
+
+<form
+  class="cform"
+  data-contact-form
+  data-endpoint={endpoint}
+  data-email={site.contact.email}
+  action={endpoint || `mailto:${site.contact.email}`}
+  enctype={endpoint ? undefined : 'text/plain'}
+  method="post"
+>
+  {
+    web3Key && (
+      <>
+        <input type="hidden" name="access_key" value={web3Key} />
+        <input type="hidden" name="subject" value={`New project inquiry — ${site.name} website`} />
+        <input type="hidden" name="from_name" value={`${site.name} website`} />
+      </>
+    )
+  }
+  <div class="cform__grid">
+    <div class="field">
+      <label for="cf-company">Company / developer</label>
+      <input class="input" id="cf-company" name="company" type="text" autocomplete="organization" />
+    </div>
+    <div class="field">
+      <label for="cf-name">Contact person <span class="req" aria-hidden="true">*</span></label>
+      <input class="input" id="cf-name" name="name" type="text" autocomplete="name" required aria-describedby="cf-name-err" />
+      <p class="field-error" id="cf-name-err" data-error></p>
+    </div>
+    <div class="field">
+      <label for="cf-email">Email <span class="req" aria-hidden="true">*</span></label>
+      <input class="input" id="cf-email" name="email" type="email" autocomplete="email" required aria-describedby="cf-email-err" />
+      <p class="field-error" id="cf-email-err" data-error></p>
+    </div>
+    <div class="field">
+      <label for="cf-phone">Phone / WhatsApp</label>
+      <input class="input" id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+92" />
+    </div>
+    <div class="field">
+      <label for="cf-location">Project location</label>
+      <select class="input" id="cf-location" name="location">
+        <option value="">Select a city</option>
+        {contactForm.locations.map((l) => <option>{l}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="cf-service">Service required <span class="req" aria-hidden="true">*</span></label>
+      <select class="input" id="cf-service" name="service" required aria-describedby="cf-service-err">
+        <option value="">Select a service</option>
+        <option>Full turnkey EPC / consultancy</option>
+        {divisions.map((division) => (
+          <optgroup label={division.title}>
+            {servicesByDivision(division.id).map((service) => (
+              <option value={service.title} data-service={service.slug}>{service.title}</option>
+            ))}
+          </optgroup>
+        ))}
+        <option>Something else</option>
+      </select>
+      <p class="field-error" id="cf-service-err" data-error></p>
+    </div>
+    <div class="field cform__full">
+      <label for="cf-message">Project scope & brief <span class="req" aria-hidden="true">*</span></label>
+      <textarea
+        class="input"
+        id="cf-message"
+        name="message"
+        required
+        minlength="10"
+        placeholder="Site size, building type, number of floors, timeline…"
+        aria-describedby="cf-message-err"></textarea>
+      <p class="field-error" id="cf-message-err" data-error></p>
+    </div>
+    <!-- Spam trap: real visitors never see or fill this -->
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="cf-website">Website</label>
+      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+  </div>
+
+  <div class="cform__footer">
+    <p class="cform__note">
+      <Icon name="shield" /> Your details are only used to respond to your inquiry.
+    </p>
+    <Button type="submit" size="lg" data-submit>{endpoint ? 'Submit inquiry' : 'Open email draft'}</Button>
+  </div>
+
+  <div class="cform__status" role="status" aria-live="polite" data-status></div>
+</form>
+
+<style>
+  .cform {
+    display: grid;
+    gap: 2rem;
+  }
+  .cform__grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .cform__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cform__full {
+      grid-column: 1 / -1;
+    }
+  }
+  .cform__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  .cform__note {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: var(--text-sm);
+    color: var(--color-text-dim);
+  }
+  .cform__note :global(svg) {
+    color: var(--color-accent);
+    flex-shrink: 0;
+  }
+  .cform__status:empty {
+    display: none;
+  }
+  .cform__status {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-line-strong);
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
+  }
+  .cform__status[data-type='error'] {
+    border-left-color: var(--color-danger);
+  }
+  .cform__status[data-type='success'] {
+    border-left-color: var(--color-success);
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    form.noValidate = true;
+    const requested = new URLSearchParams(location.search).get('service');
+    const serviceField = form.querySelector<HTMLSelectElement>('[name="service"]')!;
+    const option = Array.from(serviceField.options).find((item) => item.dataset.service === requested);
+    if (option && !serviceField.value) option.selected = true;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const endpoint = form.dataset.endpoint;
+    const email = form.dataset.email;
+
+    const messages: Record<string, string> = {
+      name: 'Please tell us who to contact.',
+      email: 'Please enter a valid email address.',
+      service: 'Please choose the service you need.',
+      message: 'Please enter at least 10 characters about your project.',
+    };
+
+    const setStatus = (text: string, type: 'success' | 'error' | 'info') => {
+      status.textContent = text;
+      status.dataset.type = type;
+    };
+
+    const validateField = (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const error = form.querySelector<HTMLElement>(`#${field.id}-err`);
+      const value = field.value.trim();
+      field.setCustomValidity(field.required && (!value || (field.name === 'message' && value.length < 10))
+        ? messages[field.name] : '');
+      const valid = field.checkValidity();
+      field.setAttribute('aria-invalid', String(!valid));
+      if (error) error.textContent = valid ? '' : messages[field.name] || field.validationMessage;
+      return valid;
+    };
+
+    const required = [...form.querySelectorAll<HTMLInputElement>('[required]')];
+    required.forEach((f) =>
+      f.addEventListener('blur', () => f.value && validateField(f)),
+    );
+    required.forEach((f) =>
+      f.addEventListener('input', () => f.getAttribute('aria-invalid') === 'true' && validateField(f)),
+    );
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const invalid = required.filter((f) => !validateField(f));
+      if (invalid.length) {
+        invalid[0].focus();
+        setStatus('Please complete the highlighted fields.', 'error');
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      if (submit.disabled || data.website) return; // spam bot
+      delete data.website;
+
+      // No endpoint configured → open the email app with the message
+      if (!endpoint) {
+        const body = Object.entries(data)
+          .filter(([, v]) => v)
+          .map(([k, v]) => `${k.charAt(0).toUpperCase() + k.slice(1)}: ${v}`)
+          .join('\n');
+        const subject = `Project inquiry — ${data.company || data.name}`;
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        setStatus('Send the draft from your email app to complete your inquiry.', 'info');
+        return;
+      }
+
+      submit.disabled = true;
+      setStatus('Sending your inquiry…', 'info');
+      try {
+        // Web3Forms uses the visitor's email as reply-to, so you can answer directly
+        if (data.access_key && data.email) data.replyto = data.email;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const result = (await res.json().catch(() => ({}))) as { success?: boolean };
+        if (!res.ok || result.success === false) throw new Error(String(res.status));
+        form.reset();
+        setStatus('Thank you — your inquiry has been received. Our team will be in touch within one working day.', 'success');
+      } catch {
+        setStatus(`Your inquiry could not be sent. Please try again or email ${email}.`, 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

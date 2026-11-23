@@ -1,0 +1,205 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import SectorGrid from '@/components/sections/SectorGrid.astro';
+import Process from '@/components/sections/Process.astro';
+import CTA from '@/components/sections/CTA.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+import { divisions, servicesByDivision, services } from '@/data/services';
+import { pad } from '@/lib/utils';
+---
+
+<BaseLayout
+  title="Services"
+  description="Structural engineering, architecture, MEP, BIM, construction, supervision and regulatory approvals — sixteen services across four divisions."
+  image="pages/services.jpg"
+>
+  <PageHero
+    eyebrow={`${services.length} services · ${divisions.length} divisions`}
+    title="Every discipline. One partner."
+    text="A complete ecosystem for real estate lifecycle engineering — from feasibility and design to approvals, construction and supervision."
+    image="pages/services.jpg"
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  <!-- Division quick nav -->
+  <nav class="dnav" aria-label="Jump to a service division">
+    <div class="container">
+      <ul role="list">
+        {
+          divisions.map((d, i) => (
+            <li>
+              <a href={`#${d.id}`}>
+                <span class="mono-num">{pad(i + 1)}</span> {d.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  {
+    divisions.map((d, i) => (
+      <section class:list={['section', 'division', { 'section--elevated': i % 2 === 1 }]} id={d.id} aria-labelledby={`${d.id}-title`}>
+        <div class="container division__grid">
+          <header class="division__head" data-reveal>
+            <span class="division__num">{pad(i + 1)}</span>
+            <h2 id={`${d.id}-title`} class="h2">{d.title}</h2>
+            <p class="muted">{d.description}</p>
+          </header>
+          <ul class="division__list" role="list">
+            {servicesByDivision(d.id).map((s, j) => (
+              <li data-reveal style={`--reveal-delay:${j * 60}`}>
+                <a href={`/services/${s.slug}`} class="svc">
+                  <h3 class="svc__title">{s.title}</h3>
+                  <p class="svc__summary">{s.summary}</p>
+                  <span class="svc__arrow" aria-hidden="true">
+                    <Icon name="arrow-up-right" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section" aria-labelledby="sectors-title">
+    <div class="container">
+      <SectionHeader eyebrow="Industries" text="Specialist teams for eight real estate and infrastructure sectors.">
+        <h2 id="sectors-title" class="h2">Sectors we serve.</h2>
+      </SectionHeader>
+      <SectorGrid />
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-labelledby="process-title">
+    <div class="container">
+      <SectionHeader eyebrow="How we work">
+        <h2 id="process-title" class="h2">From brief to building.</h2>
+      </SectionHeader>
+      <Process />
+    </div>
+  </section>
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .dnav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-line);
+    transition: top var(--dur) var(--ease-out);
+  }
+  /* sit below the site header while it is visible */
+  :global(body:has(.header[data-scrolled]:not([data-hidden]))) .dnav {
+    top: var(--header-h);
+  }
+  .dnav ul {
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  .dnav a {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding-block: 1.1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    transition: color var(--dur-fast);
+  }
+  .dnav a:hover {
+    color: var(--color-accent);
+  }
+
+  .division {
+    scroll-margin-top: 3.5rem;
+  }
+  .division__grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .division__head {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    max-width: 30rem;
+  }
+  .division__num {
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(4rem, 8vw, 7rem);
+    line-height: 0.8;
+    color: var(--color-accent);
+  }
+  .division__list {
+    display: grid;
+    border-top: 1px solid var(--color-line);
+  }
+  .division__list li {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .svc {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1.75rem;
+    transition: padding var(--dur) var(--ease-out);
+  }
+  .svc__title {
+    font-size: var(--text-2xl);
+    transition: color var(--dur-fast);
+  }
+  .svc__summary {
+    grid-column: 1;
+    color: var(--color-text-muted);
+    max-width: 52ch;
+  }
+  .svc__arrow {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    transition: all var(--dur) var(--ease-out);
+  }
+  .svc:hover {
+    padding-left: 0.75rem;
+  }
+  .svc:hover .svc__title {
+    color: var(--color-accent);
+  }
+  .svc:hover .svc__arrow {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+    transform: rotate(45deg);
+  }
+  @media (min-width: 1000px) {
+    .division__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 6rem;
+    }
+    .division__head {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>

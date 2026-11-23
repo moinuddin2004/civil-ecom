@@ -1,0 +1,198 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import ProjectCard from '@/components/cards/ProjectCard.astro';
+import CTA from '@/components/sections/CTA.astro';
+
+import { projects } from '@/data/projects';
+import { sectors } from '@/data/sectors';
+
+// Only show filters for sectors that actually have projects
+const filters = sectors
+  .map((s) => ({ ...s, count: projects.filter((p) => p.category === s.id).length }))
+  .filter((s) => s.count > 0);
+
+const sorted = [...projects].sort((a, b) => b.year - a.year);
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected towers, residences, hospitals, industrial parks and public buildings engineered by Aricon across Pakistan."
+  image="pages/projects.jpg"
+>
+  <PageHero
+    eyebrow="Project portfolio"
+    title="Work that stands the test of time."
+    text="A selection of commercial, residential, industrial and public projects across Karachi, Lahore and Islamabad."
+    image="pages/projects.jpg"
+    crumbs={[{ label: 'Projects' }]}
+  />
+
+  <section class="section" id="portfolio" aria-label="Project portfolio" data-filter-root>
+    <div class="container">
+      <div class="toolbar">
+        <div class="field sector-select">
+          <label for="project-sector">Filter by sector</label>
+          <select class="input" id="project-sector" data-sector-select>
+            <option value="all">All sectors ({projects.length})</option>
+            {filters.map((f) => <option value={f.id}>{f.title} ({f.count})</option>)}
+          </select>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects by sector">
+          <button type="button" class="chip" aria-pressed="true" data-filter="all">
+            All <span>{projects.length}</span>
+          </button>
+          {
+            filters.map((f) => (
+              <button type="button" class="chip" aria-pressed="false" data-filter={f.id}>
+                {f.title} <span>{f.count}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="toolbar__count" aria-live="polite">
+          Showing <strong data-count-visible>{projects.length}</strong> <span data-count-label>projects</span>
+        </p>
+      </div>
+
+      <div class="grid" data-grid>
+        {
+          sorted.map((p, i) => (
+            <div class="grid__item" data-item data-category={p.category} data-reveal style={`--reveal-delay:${(i % 3) * 90}`}>
+              <ProjectCard project={p} index={i} heading="h2" />
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="empty" data-empty hidden>No projects in this category yet.</p>
+    </div>
+  </section>
+
+  <CTA title="Have a project in mind?" />
+</BaseLayout>
+
+<style>
+  .toolbar {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .filters, :global(html:not(.js)) .toolbar { display: none; }
+  .sector-select { max-width: 32rem; }
+  .chip {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 99px;
+    transition: all var(--dur-fast);
+  }
+  .chip span {
+    color: var(--color-text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip:hover {
+    color: var(--color-text);
+    border-color: var(--color-text);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+  .chip[aria-pressed='true'] span {
+    color: inherit;
+    opacity: 0.7; /* stays ≥ 4.5:1 on the inverted chip in both themes */
+  }
+  .toolbar__count {
+    font-size: var(--text-sm);
+    color: var(--color-text-dim);
+  }
+  .toolbar__count strong {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+  @media (min-width: 1000px) {
+    .toolbar {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    .sector-select { display: none; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  }
+
+  .grid {
+    display: grid;
+    gap: 3.5rem 1.5rem;
+  }
+  .grid__item[hidden] {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .empty {
+    padding: 4rem 0;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filter-root]');
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-item]')];
+    const countEl = root.querySelector('[data-count-visible]')!;
+    const noun = root.querySelector('[data-count-label]')!;
+    const select = root.querySelector<HTMLSelectElement>('[data-sector-select]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+
+    const apply = (filter: string, updateUrl = true) => {
+      if (!buttons.some((b) => b.dataset.filter === filter)) filter = 'all';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+      let visible = 0;
+      items.forEach((item) => {
+        const show = filter === 'all' || item.dataset.category === filter;
+        item.hidden = !show;
+        if (show) {
+          visible++;
+          item.classList.add('is-visible');
+        }
+      });
+      countEl.textContent = String(visible);
+      noun.textContent = visible === 1 ? 'project' : 'projects';
+      select.value = filter;
+      empty.hidden = visible > 0;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        filter === 'all' ? url.searchParams.delete('category') : url.searchParams.set('category', filter);
+        if (url.href !== location.href) history.pushState(null, '', url);
+      }
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+    select.addEventListener('change', () => apply(select.value));
+    const restore = () => apply(new URLSearchParams(location.search).get('category') || 'all', false);
+    window.addEventListener('popstate', restore);
+    restore();
+  }
+</script>

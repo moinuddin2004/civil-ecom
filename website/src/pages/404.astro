@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { img } from '@/lib/images';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="nf">
+    <div class="nf__bg" aria-hidden="true">
+      <Image src={img('hero/glass-towers.jpg')} alt="" widths={[960, 1440, 1920]} sizes="100vw" loading="eager" />
+    </div>
+    <div class="container nf__content">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="display">This floor<br />isn’t built yet.</h1>
+      <p class="lead">The page you’re looking for has moved or doesn’t exist.</p>
+      <div class="nf__actions">
+        <Button href="/">Back to home</Button>
+        <Button href="/projects" variant="outline">View projects</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .nf__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .nf__bg :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .nf__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--overlay-flat);
+  }
+  .nf__content {
+    text-shadow: var(--photo-text-shadow);
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    padding-top: var(--header-h);
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+</style>

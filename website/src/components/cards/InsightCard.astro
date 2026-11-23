@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { img } from '@/lib/images';
+import { formatDate } from '@/lib/utils';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  post: CollectionEntry<'insights'>;
+  heading?: 'h2' | 'h3';
+}
+const { post, heading: Heading = 'h3' } = Astro.props;
+const { title, description, date, cover, category } = post.data;
+---
+
+<article class="icard zoom-trigger">
+  <a href={`/insights/${post.id}`} class="icard__link">
+    <div class="zoom-frame icard__media">
+      <Image
+        src={img(cover)}
+        alt=""
+        widths={[480, 720, 960]}
+        sizes="(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 100vw"
+        loading="lazy"
+      />
+    </div>
+    <p class="icard__meta">
+      <span class="accent">{category}</span>
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    </p>
+    <Heading class="icard__title">{title}</Heading>
+    <p class="icard__desc">{description}</p>
+    <span class="link-arrow">Read article <Icon name="arrow-right" /></span>
+  </a>
+</article>
+
+<style>
+  .icard__link {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    height: 100%;
+  }
+  .icard__media {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.5rem;
+  }
+  .icard__meta {
+    display: flex;
+    gap: 1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+  .icard__title {
+    font-size: var(--text-xl);
+    line-height: 1.15;
+    transition: color var(--dur-fast);
+  }
+  .icard__link:hover .icard__title {
+    color: var(--color-accent);
+  }
+  .icard__desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .icard .link-arrow {
+    justify-self: start;
+  }
+</style>

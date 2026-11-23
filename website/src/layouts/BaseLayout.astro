@@ -1,0 +1,87 @@
+---
+import '@fontsource-variable/oswald';
+import '@fontsource-variable/inter';
+import '@/styles/global.css';
+
+import SEO, { type SEOProps } from '@/components/layout/SEO.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { site } from '@/config/site';
+
+type Props = SEOProps & {
+  /**
+   * true (default) when the page starts with a full-bleed photo hero:
+   * the header uses a backdrop for legibility over the image.
+   * Set false for pages that start with plain content (articles, legal).
+   */
+  overlayHeader?: boolean;
+};
+
+const { overlayHeader = true, ...seo } = Astro.props;
+const initialTheme = site.theme.default === 'light' ? 'light' : 'dark';
+---
+
+<!doctype html>
+<html lang="en" id="top" data-theme={initialTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={initialTheme === 'light' ? '#f4f2ee' : '#0b0b0c'} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- Apply the saved / default theme before first paint (no flash) and flag JS support -->
+    <script is:inline define:vars={{ defaultTheme: site.theme.default, storageKey: site.theme.storageKey }}>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var theme = null;
+        try {
+          theme = localStorage.getItem(storageKey);
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme =
+            defaultTheme === 'system'
+              ? window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+              : defaultTheme;
+        }
+        root.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <SEO {...seo} />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header overlay={overlayHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import '@/scripts/theme';
+      import '@/scripts/interactions';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    transform: translateY(-200%);
+    transition: transform var(--dur);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+</style>

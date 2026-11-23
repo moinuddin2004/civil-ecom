@@ -1,0 +1,145 @@
+---
+/**
+ * Hero banner for inner pages: background image, breadcrumb,
+ * eyebrow, big title and optional intro text.
+ */
+import { Picture } from 'astro:assets';
+import { img } from '@/lib/images';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  text?: string;
+  image: string;
+  crumbs?: Crumb[];
+  size?: 'md' | 'lg';
+}
+
+const { title, eyebrow, text, image, crumbs = [], size = 'md' } = Astro.props;
+const trail: Crumb[] = [{ label: 'Home', href: '/' }, ...crumbs];
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: c.href ? new URL(c.href, Astro.site).href : Astro.url.href,
+  })),
+};
+---
+
+<section class:list={['phero', `phero--${size}`]}>
+  <div class="phero__media" aria-hidden="true">
+    <Picture
+      src={img(image)}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[480, 768, 1024, 1440, 1920]}
+      sizes="(min-width: 900px) 50vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <div class="phero__content container">
+    <nav aria-label="Breadcrumb" class="phero__crumbs">
+      <ol role="list">
+        {
+          trail.map((c, i) => (
+            <li>
+              {c.href && i < trail.length - 1 ? (
+                <a href={c.href}>{c.label}</a>
+              ) : (
+                <span aria-current="page">{c.label}</span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="display phero__title">{title}</h1>
+    {text && <p class="lead">{text}</p>}
+    <slot />
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+</section>
+
+<style>
+  .phero {
+    display: grid;
+    padding-top: var(--header-h);
+    background: var(--color-bg-elevated);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .phero__media {
+    grid-row: 2;
+    height: clamp(9rem, 28svh, 18rem);
+    overflow: hidden;
+  }
+  .phero__media :global(picture), .phero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .phero__content {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
+    min-width: 0;
+    padding-block: clamp(1.75rem, 5vw, 5rem);
+  }
+  .phero__title {
+    max-width: min(17ch, 100%);
+    font-size: clamp(2.6rem, 5.2vw, 5.75rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  @media (min-width: 900px) {
+    .phero { grid-template-columns: 1fr 1fr; }
+    .phero__media {
+      grid-area: 1 / 2;
+      position: relative;
+      height: auto;
+      min-height: clamp(26rem, 58svh, 39rem);
+    }
+    .phero--lg .phero__media { min-height: clamp(30rem, 68svh, 48rem); }
+    .phero__media :global(picture) { position: absolute; inset: 0; }
+    .phero__content {
+      grid-area: 1 / 1;
+      padding-left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+    }
+  }
+  .phero__crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+    margin-bottom: 0.5rem;
+  }
+  .phero__crumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    color: var(--color-text-dim);
+  }
+  .phero__crumbs a {
+    color: var(--color-text-muted);
+    transition: color var(--dur-fast);
+  }
+  .phero__crumbs a:hover {
+    color: var(--color-accent);
+  }
+  .phero__crumbs [aria-current] {
+    color: var(--color-text);
+  }
+</style>

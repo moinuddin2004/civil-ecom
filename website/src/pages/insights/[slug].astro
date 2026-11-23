@@ -1,0 +1,145 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import InsightCard from '@/components/cards/InsightCard.astro';
+import CTA from '@/components/sections/CTA.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { img } from '@/lib/images';
+import { formatDate, readingTime } from '@/lib/utils';
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('insights', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, others: posts.filter((p) => p.id !== post.id).slice(0, 2) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: CollectionEntry<'insights'>;
+  others: CollectionEntry<'insights'>[];
+}
+
+const { post, others } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, cover, category, author } = post.data;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={cover}
+  type="article"
+  publishedTime={date}
+  overlayHeader={false}
+>
+  <article>
+    <header class="post-head">
+      <div class="container container--narrow post-head__inner">
+        <nav aria-label="Breadcrumb" class="crumbs">
+          <a href="/insights"><Icon name="arrow-left" /> All insights</a>
+        </nav>
+        <p class="eyebrow">{category}</p>
+        <h1 class="post-head__title">{title}</h1>
+        <p class="lead">{description}</p>
+        <p class="post-head__meta">
+          <span>{author}</span>
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <span>{readingTime(post.body ?? '')}</span>
+        </p>
+      </div>
+      <div class="container post-head__media">
+        <Picture
+          src={img(cover)}
+          alt=""
+          formats={['avif', 'webp']}
+          widths={[640, 1024, 1440]}
+          sizes="(min-width: 1440px) 1340px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </header>
+
+    <div class="section section--tight">
+      <div class="container container--narrow prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {
+    others.length > 0 && (
+      <section class="section section--elevated" aria-labelledby="more-title">
+        <div class="container">
+          <h2 id="more-title" class="h2 more-title">Keep reading.</h2>
+          <div class="more">
+            {others.map((p) => (
+              <InsightCard post={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .post-head {
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem));
+  }
+  .post-head__inner {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .crumbs a {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .crumbs a:hover {
+    color: var(--color-accent);
+  }
+  .post-head__title {
+    font-size: var(--text-4xl);
+    text-wrap: balance;
+  }
+  .post-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+  .post-head__media :global(img) {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  @media (max-width: 639px) {
+    .post-head__media :global(img) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  .more-title {
+    margin-bottom: 3rem;
+  }
+  .more {
+    display: grid;
+    gap: 3rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+</style>

@@ -1,0 +1,205 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeHero from '@/components/sections/HomeHero.astro';
+import Marquee from '@/components/sections/Marquee.astro';
+import Stats from '@/components/sections/Stats.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import ProjectCard from '@/components/cards/ProjectCard.astro';
+import DivisionList from '@/components/sections/DivisionList.astro';
+import Philosophy from '@/components/sections/Philosophy.astro';
+import SectorGrid from '@/components/sections/SectorGrid.astro';
+import Process from '@/components/sections/Process.astro';
+import InsightCard from '@/components/cards/InsightCard.astro';
+import CTA from '@/components/sections/CTA.astro';
+import Button from '@/components/ui/Button.astro';
+
+import { intro } from '@/data/company';
+import { clientTypes } from '@/data/sectors';
+import { featuredProjects } from '@/data/projects';
+import { img } from '@/lib/images';
+
+const posts = (await getCollection('insights', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  <HomeHero />
+
+  <Marquee items={clientTypes} />
+
+  <!-- Intro + stats -->
+  <section class="section intro" id="intro" aria-labelledby="intro-title">
+    <div class="container">
+      <div class="intro__grid">
+        <div class="intro__main" data-reveal>
+          <p class="eyebrow">{intro.eyebrow}</p>
+          <h2 id="intro-title" class="h1 intro__title">{intro.title}</h2>
+        </div>
+        <div class="intro__side" data-reveal style="--reveal-delay:120">
+          {intro.paragraphs.map((p) => <p>{p}</p>)}
+          <Button href="/about" variant="outline">Our story</Button>
+        </div>
+      </div>
+      <div class="intro__media" data-reveal>
+        <Image
+          src={img('about/site-team.jpg')}
+          alt="Aricon engineers inspecting reinforcement on site"
+          widths={[640, 1024, 1440, 1920]}
+          sizes="(min-width: 1440px) 1340px, 100vw"
+          loading="lazy"
+        />
+      </div>
+      <Stats columns={6} />
+    </div>
+  </section>
+
+  <!-- Selected work (mirrors the reference layout) -->
+  <section class="section section--flush-top" aria-labelledby="work-title">
+    <div class="container">
+      <SectionHeader eyebrow="Selected work" link={{ label: 'View all projects', href: '/projects' }}>
+        <h2 id="work-title" class="h2">Spaces built to endure.</h2>
+      </SectionHeader>
+      <div class="work-grid">
+        {
+          featuredProjects().map((p, i) => (
+            <div data-reveal style={`--reveal-delay:${i * 110}`}>
+              <ProjectCard project={p} index={i} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Divisions -->
+  <section class="section section--elevated" aria-labelledby="divisions-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Aricon divisions"
+        text="A complete ecosystem for real estate lifecycle engineering — sixteen specialist services across four divisions."
+        link={{ label: 'All services', href: '/services' }}
+      >
+        <h2 id="divisions-title" class="h2">One partner, every discipline.</h2>
+      </SectionHeader>
+      <DivisionList />
+    </div>
+  </section>
+
+  <Philosophy />
+
+  <!-- Sectors -->
+  <section class="section" aria-labelledby="sectors-title">
+    <div class="container">
+      <SectionHeader
+        eyebrow="Industries we engineer"
+        text="Our multidisciplinary teams specialise across eight real estate and infrastructure sectors."
+      >
+        <h2 id="sectors-title" class="h2">Targeted expertise.</h2>
+      </SectionHeader>
+      <SectorGrid />
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section section--flush-top" aria-labelledby="process-title">
+    <div class="container">
+      <SectionHeader eyebrow="How we work" text="A clear, accountable path from first conversation to handover.">
+        <h2 id="process-title" class="h2">From brief to building.</h2>
+      </SectionHeader>
+      <Process />
+    </div>
+  </section>
+
+  <!-- Insights -->
+  {
+    posts.length > 0 && (
+      <section class="section section--elevated" aria-labelledby="insights-title">
+        <div class="container">
+          <SectionHeader eyebrow="Journal" link={{ label: 'All insights', href: '/insights' }}>
+            <h2 id="insights-title" class="h2">Insights & ideas.</h2>
+          </SectionHeader>
+          <div class="insight-grid">
+            {posts.map((post, i) => (
+              <div data-reveal style={`--reveal-delay:${i * 100}`}>
+                <InsightCard post={post} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CTA />
+</BaseLayout>
+
+<style>
+  .intro__grid {
+    display: grid;
+    gap: 2.5rem;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .intro__main {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .intro__title {
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .intro__side {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+    align-content: end;
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+  .intro__side :global(.btn) {
+    margin-top: 0.75rem;
+  }
+  .intro__media {
+    aspect-ratio: 21 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .intro__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.8);
+  }
+  @media (max-width: 639px) {
+    .intro__media {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  @media (min-width: 1000px) {
+    .intro__grid {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 5rem;
+    }
+  }
+
+  .work-grid,
+  .insight-grid {
+    display: grid;
+    gap: 3rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .work-grid,
+    .insight-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    .work-grid,
+    .insight-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

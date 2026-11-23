@@ -1,0 +1,144 @@
+/**
+ * DESIGN TOKENS
+ * ─────────────────────────────────────────────────────────────
+ * Colours come in two themes that share the same token names:
+ *   • Dark            — :root, and any element with class "tone-dark"
+ *   • Light           — :root[data-theme='light']
+ * Visitors switch with the button in the header (their choice is saved).
+ * The theme for first-time visitors is set in src/config/site.ts → theme.default.
+ *
+ * Photo sections (heroes, call-to-action, quote band…) follow the theme too:
+ * the --overlay-* tokens darken images in dark mode and wash them with warm
+ * paper in light mode. Add the class "tone-dark" to any element that must
+ * stay dark in both themes.
+ */
+
+/* ── Theme-independent ─────────────────────────────── */
+:root {
+  /* WhatsApp brand green (floating chat button; the logo is exempt from
+     contrast rules, and the button has no visible text) */
+  --color-whatsapp: #25d366;
+  --color-on-whatsapp: #ffffff;
+
+  /* Typography */
+  --font-display: 'Oswald Variable', 'Oswald', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 0.4vw + 0.95rem, 1.1875rem);
+  --text-xl: clamp(1.25rem, 0.8vw + 1rem, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.4vw + 1.1rem, 2.25rem);
+  --text-3xl: clamp(2rem, 2.6vw + 1.2rem, 3.5rem);
+  --text-4xl: clamp(2.5rem, 4.5vw + 1rem, 5.25rem);
+  --text-display: clamp(3rem, 7.6vw + 0.5rem, 8.5rem);
+
+  --tracking-wide: 0.18em;
+  --tracking-display: -0.005em;
+
+  /* Layout */
+  --container: 1440px;
+  --container-narrow: 820px;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --section-y: clamp(4.5rem, 9vw, 9rem);
+  --header-h: 76px;
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur: 320ms;
+  --dur-slow: 900ms;
+}
+
+@media (max-width: 639px) {
+  :root { --header-h: 64px; }
+}
+
+/* ── Dark theme ────────────────────────────────────── */
+:root,
+.tone-dark {
+  color-scheme: dark;
+
+  --color-bg: #0b0b0c;
+  --color-bg-elevated: #111113;
+  --color-surface: #17171a;
+  --color-surface-2: #1f1f23;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.22);
+
+  --color-text: #f1efea;
+  --color-text-muted: #a8a49d;
+  --color-text-dim: #85817a; /* ≥ 4.5:1 on every dark surface */
+
+  /* Brand accent — warm brass, used sparingly */
+  --color-accent: #c9a56b;
+  --color-accent-strong: #dcbb84;
+  --color-on-accent: #0b0b0c;
+
+  --color-success: #7fbf8e;
+  --color-danger: #e58a7b;
+
+  /* Translucent layers */
+  --color-glass: rgb(11 11 12 / 0.82); /* sticky header / bars */
+  --color-scrim: rgb(11 11 12 / 0.7); /* badges on photos */
+  --color-scrim-soft: rgb(11 11 12 / 0.2); /* outline buttons on photos */
+
+  --shadow-lg: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+  --map-filter: grayscale(1) invert(0.92) contrast(0.85);
+
+  /* Photo overlays — darken images so light text reads on them */
+  --overlay-strong: linear-gradient(90deg, rgb(8 8 9 / 0.92) 0%, rgb(8 8 9 / 0.6) 45%, rgb(8 8 9 / 0.15) 100%);
+  --overlay-fade-up: linear-gradient(0deg, rgb(8 8 9 / 0.85) 0%, rgb(8 8 9 / 0) 40%);
+  --overlay-mobile: linear-gradient(0deg, rgb(8 8 9 / 0.94) 0%, rgb(8 8 9 / 0.6) 55%, rgb(8 8 9 / 0.35) 100%);
+  --overlay-flat: rgb(8 8 9 / 0.85);
+  --overlay-flat-soft: rgb(8 8 9 / 0.55);
+  --photo-filter: none;
+  --photo-text-shadow: 0 1px 18px rgb(8 8 9 / 0.35);
+}
+
+/* ── Light theme ───────────────────────────────────── */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f4f2ee;
+  --color-bg-elevated: #ebe8e2;
+  --color-surface: #fbfaf7;
+  --color-surface-2: #ffffff;
+  --color-line: rgb(24 22 18 / 0.12);
+  --color-line-strong: rgb(24 22 18 / 0.26);
+
+  --color-text: #15130f;
+  --color-text-muted: #55514a;
+  --color-text-dim: #6c675f;
+
+  /* Deeper bronze so accent text stays ≥ 4.5:1 on light surfaces */
+  --color-accent: #82602a;
+  --color-accent-strong: #694c1f;
+  --color-on-accent: #ffffff;
+
+  --color-success: #2e7a47;
+  --color-danger: #b3402e;
+
+  --color-glass: rgb(244 242 238 / 0.86);
+  --color-scrim: rgb(244 242 238 / 0.82);
+  --color-scrim-soft: rgb(244 242 238 / 0.35);
+
+  --shadow-lg: 0 30px 60px -24px rgb(24 22 18 / 0.35);
+  --map-filter: grayscale(1) contrast(1.05);
+
+  /* Photo overlays — a warm paper wash only where text sits, so the
+     photography stays visible and dark text still reads */
+  --overlay-strong: linear-gradient(90deg, rgb(244 242 238 / 0.68), rgb(244 242 238 / 0.44) 28%, transparent 60%);
+  --overlay-fade-up: linear-gradient(0deg, rgb(244 242 238 / 0.62), transparent 22%);
+  --overlay-mobile: linear-gradient(100deg, rgb(244 242 238 / 0.64), rgb(244 242 238 / 0.44) 45%, rgb(244 242 238 / 0.08));
+  --overlay-flat: rgb(244 242 238 / 0.6);
+  --overlay-flat-soft: rgb(244 242 238 / 0.38);
+  --photo-filter: none;
+  --photo-text-shadow: none;
+}

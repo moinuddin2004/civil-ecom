@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '@/data/projects';
+import { getSector } from '@/data/sectors';
+import { img } from '@/lib/images';
+import { pad } from '@/lib/utils';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  project: Project;
+  heading?: 'h2' | 'h3';
+  index?: number;
+  ratio?: 'portrait' | 'landscape';
+  sizes?: string;
+}
+
+const { project, index, heading: Heading = 'h3', ratio = 'portrait', sizes = '(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 100vw' } =
+  Astro.props;
+const sector = getSector(project.category);
+---
+
+<article class:list={['pcard', 'zoom-trigger', `pcard--${ratio}`]} data-category={project.category}>
+  <a href={`/projects/${project.slug}`} class="pcard__link">
+    <div class="zoom-frame pcard__media">
+      <Image src={img(project.image)} alt="" widths={[480, 720, 960, 1280]} {sizes} loading="lazy" />
+      <span class="pcard__status">{project.status}</span>
+    </div>
+    <div class="pcard__body">
+      {index !== undefined && <span class="mono-num">{pad(index + 1)}</span>}
+      <Heading class="pcard__title">{project.title}</Heading>
+      <p class="pcard__meta">
+        {project.year} <span aria-hidden="true">·</span> {project.location}
+      </p>
+      {sector && <p class="pcard__sector">{sector.title}</p>}
+      <span class="pcard__cta">
+        View project <Icon name="arrow-right" />
+      </span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .pcard__link {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .pcard__media {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-sm);
+  }
+  .pcard--landscape .pcard__media {
+    aspect-ratio: 4 / 3;
+  }
+  .pcard__media :global(img) {
+    filter: saturate(0.85) brightness(0.9);
+  }
+  .pcard__link:hover .pcard__media :global(img) {
+    filter: saturate(1) brightness(1);
+  }
+  .pcard__status {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: var(--color-scrim);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+  }
+  .pcard__body {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .pcard__title {
+    font-size: var(--text-2xl);
+    line-height: 1.05;
+    transition: color var(--dur-fast);
+  }
+  .pcard__link:hover .pcard__title {
+    color: var(--color-accent);
+  }
+  .pcard__meta,
+  .pcard__sector {
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .pcard__sector {
+    color: var(--color-text-dim);
+  }
+  .pcard__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+  .pcard__cta :global(svg) {
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .pcard__link:hover .pcard__cta :global(svg) {
+    transform: translateX(5px);
+  }
+</style>
