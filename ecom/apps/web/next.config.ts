@@ -35,9 +35,8 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    // In production Nginx sends /api/* straight to the API. In development Next proxies it so the
-    // browser only ever talks to one origin, exactly as in production.
-    if (process.env.NODE_ENV !== 'development') return [];
+    // The browser only ever talks to one origin. On the VPS Nginx sends /api/* to the API before
+    // Next sees it; in development and on Vercel (no Nginx) Next proxies it to INTERNAL_API_URL.
     const apiUrl = (process.env.INTERNAL_API_URL ?? 'http://127.0.0.1:4000').replace(/\/+$/, '');
     return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }];
   },
