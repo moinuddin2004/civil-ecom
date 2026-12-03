@@ -7,8 +7,10 @@ import type { Audience, ClientContext, IssuedTokens } from './auth.types.js';
 /**
  * Auth cookies for the web app (CLAUDE.md §23): httpOnly (scripts can't read the tokens, so XSS
  * can't steal them), `Secure` in production, path `/` (the Next.js server forwards them on page
- * requests). The refresh cookie is `SameSite=Strict`: it is never needed on a navigation from
- * another site, only on our own refresh calls.
+ * requests). Both cookies are `SameSite=Lax` (CLAUDE.md §23). The refresh cookie must not be
+ * Strict: the pages read it on the very first request after Google sign-in (a navigation that
+ * started on google.com), and a Strict cookie is withheld then, which looks like "signed out".
+ * State-changing requests are protected by the Origin check, not by SameSite.
  */
 @Injectable()
 export class AuthCookies {
@@ -23,7 +25,7 @@ export class AuthCookies {
     res.cookie(names.access, tokens.accessToken, { ...this.base(), sameSite: 'lax', expires: tokens.accessExpiresAt });
     res.cookie(names.refresh, tokens.refreshToken, {
       ...this.base(),
-      sameSite: 'strict',
+      sameSite: 'lax',
       expires: tokens.refreshExpiresAt,
     });
   }
@@ -31,7 +33,7 @@ export class AuthCookies {
   clear(res: Response, audience: Audience): void {
     const names = AUTH_COOKIES[audience];
     res.clearCookie(names.access, { ...this.base(), sameSite: 'lax' });
-    res.clearCookie(names.refresh, { ...this.base(), sameSite: 'strict' });
+    res.clearCookie(names.refresh, { ...this.base(), sameSite: 'lax' });
   }
 
   /** The access token: the audience's cookie, or `Authorization: Bearer` for non-browser clients. */

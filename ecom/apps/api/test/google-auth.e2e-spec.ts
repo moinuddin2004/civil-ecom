@@ -148,7 +148,7 @@ describe('Google customer sign-in', () => {
     const cookies = setCookies(res);
     expect(cookies.get(C.access)?.header).toMatch(/HttpOnly/i);
     expect(cookies.get(C.refresh)?.header).toMatch(/HttpOnly/i);
-    expect(cookies.get(C.refresh)?.header).toMatch(/SameSite=Strict/i);
+    expect(cookies.get(C.refresh)?.header).toMatch(/SameSite=Lax/i);
 
     const me = await request(server)
       .get('/api/auth/me')

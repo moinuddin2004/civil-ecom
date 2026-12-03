@@ -202,7 +202,7 @@ describe('Authentication and authorization', () => {
       expect(cookies.get(C.access)?.header).toMatch(/HttpOnly/i);
       expect(cookies.get(C.access)?.header).toMatch(/SameSite=Lax/i);
       expect(cookies.get(C.refresh)?.header).toMatch(/HttpOnly/i);
-      expect(cookies.get(C.refresh)?.header).toMatch(/SameSite=Strict/i);
+      expect(cookies.get(C.refresh)?.header).toMatch(/SameSite=Lax/i);
 
       expect(sent.some((entry) => entry.event === 'user.welcome' && entry.payload.to === body.email)).toBe(true);
     });
