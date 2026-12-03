@@ -1,4 +1,4 @@
-import { Check, MessageCircle } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryTile, CategoryTileGrid } from '@/components/shop/category-tile';
@@ -8,6 +8,7 @@ import { DEFAULT_HERO_SLIDES, toImageSlide } from '@/components/shop/home-hero-s
 import { ProductCard } from '@/components/shop/product-card';
 import { ProductSection } from '@/components/shop/product-rail';
 import { iconProps } from '@/components/shop/styles';
+import { WhatsAppIcon } from '@/components/shop/whatsapp-icon';
 import { Button } from '@/components/ui/button';
 import { getHome, getPublicSettings } from '@/lib/api-server';
 import { routes } from '@/lib/routes';
@@ -128,7 +129,7 @@ export default async function HomePage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <MessageCircle {...iconProps} />
+            <WhatsAppIcon className="size-5" />
             Chat on WhatsApp
           </a>
         </Button>

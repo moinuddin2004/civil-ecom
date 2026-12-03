@@ -1,11 +1,12 @@
 'use client';
 
 import type { CategoryNode, DeliveryAreaDTO } from '@aricon/shared';
-import { LayoutGrid, MessageCircle, PackageSearch, Phone, ShoppingCart, User } from 'lucide-react';
+import { LayoutGrid, PackageSearch, Phone, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { NotificationBell } from '@/components/notifications/notification-bell';
+import { WhatsAppIcon } from '@/components/shop/whatsapp-icon';
 import { useCart } from '@/lib/cart/cart-context';
 import { routes } from '@/lib/routes';
 import { cn } from '@/lib/utils';
@@ -174,7 +175,7 @@ export function Header({ categories, areas, whatsapp, phone }: HeaderProps) {
                 aria-label="Chat with us on WhatsApp (opens in a new tab)"
                 className={cn(UTILITY_LINK_CLASS, 'hidden xl:flex')}
               >
-                <MessageCircle {...iconProps} className="size-4" />
+                <WhatsAppIcon className="size-4" />
                 WhatsApp
               </a>
             ) : null}

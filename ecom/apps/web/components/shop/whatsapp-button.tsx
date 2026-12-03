@@ -1,5 +1,4 @@
-import { MessageCircle } from 'lucide-react';
-import { iconProps } from './styles';
+import { WhatsAppIcon } from './whatsapp-icon';
 
 export interface WhatsAppButtonProps {
   /** E.164, e.g. `+923001234567`. */
@@ -23,7 +22,7 @@ export function WhatsAppButton({ phone, message }: WhatsAppButtonProps) {
       style={{ bottom: 'var(--toast-mobile-bottom)' }}
       className="fixed right-4 z-20 flex h-14 items-center gap-2 rounded-full bg-success pr-5 pl-3.5 font-medium text-white shadow-float transition-transform hover:-translate-y-0.5 lg:pr-6"
     >
-      <MessageCircle {...iconProps} className="size-6 shrink-0" />
+      <WhatsAppIcon className="size-7 shrink-0" />
       <span className="hidden lg:inline">Chat on WhatsApp</span>
     </a>
   );
