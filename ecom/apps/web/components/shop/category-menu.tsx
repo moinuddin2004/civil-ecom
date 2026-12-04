@@ -3,7 +3,7 @@
 import type { CategoryNode } from '@aricon/shared';
 import { Menu } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import {
   Dialog,
   DialogBody,
@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { routes } from '@/lib/routes';
+import { cn } from '@/lib/utils';
 import { CategoryGlyph } from './category-glyph';
 
 export interface CategoryMenuProps {
@@ -74,9 +75,15 @@ export function CategoryMenu({ categories, trigger }: CategoryMenuProps) {
 }
 
 /** Mobile hamburger trigger button. */
-export function CategoryMenuButton() {
+export function CategoryMenuButton({ className, ...props }: ComponentProps<'button'>) {
+  // Props (onClick, aria-*, data-state) are injected by DialogTrigger asChild: they must reach the <button>.
   return (
-    <button type="button" aria-label="All categories" className="flex size-11 items-center justify-center text-ink">
+    <button
+      type="button"
+      aria-label="All categories"
+      className={cn('flex size-11 items-center justify-center text-ink', className)}
+      {...props}
+    >
       <Menu aria-hidden strokeWidth={1.75} className="size-6" />
     </button>
   );
