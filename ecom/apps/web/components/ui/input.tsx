@@ -29,9 +29,10 @@ export const inputVariants = cva(
     variants: {
       size: {
         lg: 'h-12 px-3.5 text-base',
-        md: 'h-10 px-3 text-[15px]/5',
-        sm: 'h-9 px-2.5 text-sm',
-        xs: 'h-8 px-2 text-sm tabular-nums',
+        // Below md the text is 16 px: iOS Safari zooms the whole page on focus into anything smaller.
+        md: 'h-10 px-3 text-base md:text-[15px]/5',
+        sm: 'h-9 px-2.5 text-base md:text-sm',
+        xs: 'h-8 px-2 text-base tabular-nums md:text-sm',
       },
     },
     defaultVariants: { size: 'lg' },
