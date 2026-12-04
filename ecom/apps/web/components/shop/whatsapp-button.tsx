@@ -20,9 +20,9 @@ export function WhatsAppButton({ phone, message }: WhatsAppButtonProps) {
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
       style={{ bottom: 'var(--toast-mobile-bottom)' }}
-      className="fixed right-4 z-20 flex h-14 items-center gap-2 rounded-full bg-success pr-5 pl-3.5 font-medium text-white shadow-float transition-transform hover:-translate-y-0.5 lg:pr-6"
+      className="fixed right-4 z-20 flex size-14 items-center justify-center gap-2 rounded-full bg-success font-medium text-white shadow-float transition-transform hover:-translate-y-0.5 lg:w-auto lg:pr-6 lg:pl-4"
     >
-      <WhatsAppIcon className="size-7 shrink-0" />
+      <WhatsAppIcon className="size-8 shrink-0" />
       <span className="hidden lg:inline">Chat on WhatsApp</span>
     </a>
   );
