@@ -2,7 +2,7 @@
 
 import { GUEST_CART_STORAGE_KEY, type ApiResponse, type CartItem, type PricedCart } from '@aricon/shared';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { apiClient } from '../api-client';
 import { errorMessage, isApiError } from '../api-errors';
@@ -145,8 +145,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return quote.data ? withItemQuantities(quote.data, guestItems) : EMPTY_CART;
   }, [signedIn, stored.data, guestItems, quote.data]);
 
+  /**
+   * Guest lines can still be in this browser after a sign-in that skipped the login form (Google,
+   * the emailed verification link, another tab): merge them here so the cart never looks empty.
+   * `merging` also holds `ready` back so the cart doesn't flash empty while that happens.
+   */
+  const [mergeTried, setMergeTried] = useState(false);
+  const merging = hydrated && signedIn && guestItems.length > 0 && !mergeTried;
+  useEffect(() => {
+    if (!merging) return;
+    // A failed merge keeps the lines locally and is not retried in a loop; the next sign-in tries again.
+    void mergeGuestCart().finally(() => setMergeTried(true));
+  }, [merging]);
+
   const ready =
     hydrated &&
+    !merging &&
     (signedIn
       ? stored.data !== undefined || stored.isError
       : guestItems.length === 0 || quote.data !== undefined || quote.isError);
